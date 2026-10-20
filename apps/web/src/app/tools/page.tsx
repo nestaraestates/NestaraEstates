@@ -1,9 +1,25 @@
+import type { Metadata } from 'next'
 import { EmiCalculator } from '@/components/calculators/EmiCalculator'
 import { RentVsBuyCalculator } from '@/components/calculators/RentVsBuyCalculator'
 import { RoiCalculator } from '@/components/calculators/RoiCalculator'
-
-
 import { AreaConverter } from '@/components/calculators/AreaConverter'
+
+export const metadata: Metadata = {
+  title: 'Real Estate Financial Calculators - EMI, Rent vs Buy, ROI & Area Converter',
+  description: 'Free smart real estate calculators: estimate your home loan EMI, compare renting versus buying, compute property ROI, and convert land units.',
+  keywords: [
+    'EMI calculator',
+    'home loan calculator',
+    'rent vs buy calculator',
+    'real estate ROI calculator',
+    'land area converter',
+    'property financial tools',
+    'Nestara Estates'
+  ],
+  alternates: {
+    canonical: '/tools',
+  },
+}
 
 export default function ToolsPage() {
   return (

@@ -66,7 +66,7 @@ export function Navbar() {
         <div className="container mx-auto flex h-16 items-center justify-between px-4">
           <div className="flex items-center gap-2">
             <Link href="/" className="flex items-center gap-2">
-              <img src="/logo.png" alt="Nestara Estates" className="h-10 w-auto object-contain" />
+              <img src="/logo.png" alt="Nestara Estates" width={160} height={40} fetchPriority="high" className="h-10 w-auto object-contain" />
             </Link>
             <Button 
               variant="ghost" 

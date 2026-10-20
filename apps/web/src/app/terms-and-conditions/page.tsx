@@ -1,4 +1,13 @@
+import type { Metadata } from 'next'
 import Link from 'next/link'
+
+export const metadata: Metadata = {
+  title: 'Terms and Conditions - User Agreement & Policies',
+  description: 'Read the terms and conditions governing the use of Nestara Estates platform, property listings, and professional services.',
+  alternates: {
+    canonical: '/terms-and-conditions',
+  },
+}
 
 export default function TermsAndConditions() {
   return (

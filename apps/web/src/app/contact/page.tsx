@@ -1,6 +1,21 @@
+import type { Metadata } from 'next'
 import { Mail, Phone, MapPin, Send } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
+
+export const metadata: Metadata = {
+  title: 'Contact Us - Real Estate Support & Inquiries',
+  description: 'Get in touch with the Nestara Estates team. Reach us for property buying, selling, legal verification, or professional partnership questions.',
+  keywords: [
+    'contact Nestara Estates',
+    'real estate support',
+    'property inquiries India',
+    'customer care'
+  ],
+  alternates: {
+    canonical: '/contact',
+  },
+}
 
 export default function ContactPage() {
   return (

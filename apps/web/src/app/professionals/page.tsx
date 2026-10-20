@@ -5,11 +5,24 @@ import { Briefcase, MapPin, Star, ShieldCheck, Camera, Search, Filter, User } fr
 import { formatIndianNumber } from '@/utils/format'
 import Link from 'next/link'
 import { Input } from '@/components/ui/input'
+import type { Metadata } from 'next'
 import { ProfessionalsFilter } from './ProfessionalsFilter'
 
-export const metadata = {
-  title: 'Hire Professionals - Nestara Estates',
-  description: 'Find trusted builders, designers, and transporters.',
+export const metadata: Metadata = {
+  title: 'Hire Real Estate Professionals - Builders, Designers & Transporters',
+  description: 'Find and hire verified home construction contractors, interior designers, architects, and logistics professionals on Nestara Estates.',
+  keywords: [
+    'hire builders',
+    'interior designers India',
+    'construction contractors',
+    'home renovation services',
+    'transporters packers movers',
+    'hire architect',
+    'Nestara Estates'
+  ],
+  alternates: {
+    canonical: '/professionals',
+  },
 }
 
 export default async function ProfessionalsPage({ searchParams }: { searchParams: Promise<{ [key: string]: string | string[] | undefined }> }) {
@@ -74,7 +87,7 @@ export default async function ProfessionalsPage({ searchParams }: { searchParams
                   <Card key={pro.id} className="overflow-hidden hover:shadow-lg transition-all dark:bg-zinc-950 dark:border-zinc-800">
                     <div className="aspect-[4/3] bg-zinc-100 dark:bg-zinc-900 relative">
                       {firstMedia ? (
-                        <img src={firstMedia} alt={name} className="w-full h-full object-cover" />
+                        <img src={firstMedia} alt={name} loading="lazy" decoding="async" className="w-full h-full object-cover" />
                       ) : (
                         <div className="w-full h-full flex flex-col items-center justify-center text-zinc-400">
                           <Camera className="w-8 h-8 mb-2 opacity-50" />
@@ -90,7 +103,7 @@ export default async function ProfessionalsPage({ searchParams }: { searchParams
                     <CardContent className="p-4">
                       <div className="flex gap-3 items-start mb-2">
                         {pro.profiles?.avatar_url ? (
-                          <img src={pro.profiles.avatar_url} alt={name} className="w-10 h-10 rounded-full object-cover border border-zinc-200 shadow-sm shrink-0" />
+                          <img src={pro.profiles.avatar_url} alt={name} loading="lazy" decoding="async" className="w-10 h-10 rounded-full object-cover border border-zinc-200 shadow-sm shrink-0" />
                         ) : (
                           <div className="w-10 h-10 rounded-full bg-zinc-200 dark:bg-zinc-800 flex items-center justify-center shrink-0 shadow-sm">
                             <User className="w-5 h-5 text-zinc-500" />

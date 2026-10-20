@@ -1,4 +1,4 @@
-;
+import type { Metadata } from 'next'
 import { Suspense } from "react";
 import { createStaticClient } from '@/utils/supabase/static'
 import { PropertyCard } from '@/components/properties/PropertyCard'
@@ -9,6 +9,22 @@ import { Search, Filter } from 'lucide-react'
 import { PropertyFilters } from '@/components/properties/PropertyFilters'
 import { RealtimePropertiesListener } from '@/components/properties/RealtimePropertiesListener'
 
+export const metadata: Metadata = {
+  title: 'Rent Apartments, Flats & Houses - Verified Rental Listings',
+  description: 'Browse verified rental properties, flats, apartments, and houses with transparent monthly rent and zero brokerage spam on Nestara Estates.',
+  keywords: [
+    'rent apartments',
+    'flats for rent',
+    'house rentals',
+    'villas for rent',
+    'rental properties',
+    'verified rentals',
+    'Nestara Estates'
+  ],
+  alternates: {
+    canonical: '/rent',
+  },
+}
 
 export default async function RentPropertiesPage({ searchParams }: { searchParams: Promise<{ [key: string]: string | string[] | undefined }> }) {
   const resolvedParams = await searchParams;

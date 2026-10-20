@@ -1,4 +1,4 @@
-;
+import type { Metadata } from 'next'
 import { Suspense } from "react";
 import { createStaticClient } from '@/utils/supabase/static'
 import { PropertyCard } from '@/components/properties/PropertyCard'
@@ -9,6 +9,22 @@ import { Search, Filter } from 'lucide-react'
 import { PropertyFilters } from '@/components/properties/PropertyFilters'
 import { RealtimePropertiesListener } from '@/components/properties/RealtimePropertiesListener'
 
+export const metadata: Metadata = {
+  title: 'Buy Properties & Homes - Verified Real Estate Listings',
+  description: 'Explore verified houses, apartments, villas, and residential plots for sale. Filter by budget, BHK, and location on Nestara Estates.',
+  keywords: [
+    'buy property',
+    'houses for sale',
+    'apartments for sale',
+    'villas for sale',
+    'buy land plot',
+    'verified property listings',
+    'Nestara Estates'
+  ],
+  alternates: {
+    canonical: '/buy',
+  },
+}
 
 export default async function BuyPropertiesPage({ searchParams }: { searchParams: Promise<{ [key: string]: string | string[] | undefined }> }) {
   const resolvedParams = await searchParams;

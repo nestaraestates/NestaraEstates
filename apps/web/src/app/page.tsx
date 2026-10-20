@@ -1,3 +1,4 @@
+import type { Metadata } from 'next'
 import Link from 'next/link'
 import { Button } from '@/components/ui/button'
 import { ShieldCheck, Search, Building2, TrendingUp, Sparkles, MapPin } from 'lucide-react'
@@ -6,6 +7,29 @@ import { createStaticClient } from '@/utils/supabase/static'
 import { PropertyCard } from '@/components/properties/PropertyCard'
 
 export const revalidate = 60
+
+export const metadata: Metadata = {
+  title: 'Nestara Estates - Find Verified Properties You Can Trust',
+  description: 'Discover, buy, rent, and compare verified real estate listings. Connect with trusted agents, builders, designers, and home construction professionals across India.',
+  keywords: [
+    'real estate India',
+    'verified property listings',
+    'buy houses apartments',
+    'rent flats',
+    'commercial space',
+    'hire builders designers',
+    'Nestara Estates'
+  ],
+  alternates: {
+    canonical: '/',
+  },
+  openGraph: {
+    title: 'Nestara Estates - Find Verified Properties You Can Trust',
+    description: 'Discover, buy, rent, and compare verified real estate listings. Connect with trusted agents, builders, designers, and home construction professionals across India.',
+    url: 'https://nestaraestates.com',
+    type: 'website',
+  },
+}
 
 export default async function Home() {
   const supabase = createStaticClient()

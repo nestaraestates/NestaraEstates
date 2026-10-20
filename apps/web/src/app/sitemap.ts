@@ -19,31 +19,44 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.8,
   }))
 
+  // Fetch all available professionals
+  const { data: professionals } = await supabase
+    .from('professional_profiles')
+    .select('id, updated_at')
+    .eq('is_available', true)
+
+  const professionalUrls = (professionals || []).map((pro) => ({
+    url: `${baseUrl}/professionals/${pro.id}`,
+    lastModified: new Date(pro.updated_at || new Date()),
+    changeFrequency: 'weekly' as const,
+    priority: 0.7,
+  }))
+
+  const staticPages = [
+    { path: '', priority: 1.0, changeFrequency: 'daily' as const },
+    { path: '/buy', priority: 0.9, changeFrequency: 'daily' as const },
+    { path: '/rent', priority: 0.9, changeFrequency: 'daily' as const },
+    { path: '/commercial', priority: 0.9, changeFrequency: 'daily' as const },
+    { path: '/professionals', priority: 0.9, changeFrequency: 'daily' as const },
+    { path: '/build-your-home', priority: 0.8, changeFrequency: 'weekly' as const },
+    { path: '/tools', priority: 0.8, changeFrequency: 'weekly' as const },
+    { path: '/verification', priority: 0.7, changeFrequency: 'monthly' as const },
+    { path: '/about', priority: 0.7, changeFrequency: 'monthly' as const },
+    { path: '/contact', priority: 0.7, changeFrequency: 'monthly' as const },
+    { path: '/downloads', priority: 0.6, changeFrequency: 'monthly' as const },
+    { path: '/compare', priority: 0.6, changeFrequency: 'weekly' as const },
+    { path: '/join-professional', priority: 0.6, changeFrequency: 'monthly' as const },
+    { path: '/terms-and-conditions', priority: 0.4, changeFrequency: 'yearly' as const },
+  ].map((page) => ({
+    url: `${baseUrl}${page.path}`,
+    lastModified: new Date(),
+    changeFrequency: page.changeFrequency,
+    priority: page.priority,
+  }))
+
   return [
-    {
-      url: baseUrl,
-      lastModified: new Date(),
-      changeFrequency: 'daily',
-      priority: 1,
-    },
-    {
-      url: `${baseUrl}/buy`,
-      lastModified: new Date(),
-      changeFrequency: 'daily',
-      priority: 0.9,
-    },
-    {
-      url: `${baseUrl}/rent`,
-      lastModified: new Date(),
-      changeFrequency: 'daily',
-      priority: 0.9,
-    },
-    {
-      url: `${baseUrl}/commercial`,
-      lastModified: new Date(),
-      changeFrequency: 'daily',
-      priority: 0.9,
-    },
+    ...staticPages,
     ...propertyUrls,
+    ...professionalUrls,
   ]
 }

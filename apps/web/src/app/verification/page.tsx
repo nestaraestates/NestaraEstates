@@ -1,6 +1,22 @@
+import type { Metadata } from 'next'
 import { ShieldCheck, CheckCircle2, FileSearch, Home, UserCheck, ArrowRight } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import Link from 'next/link'
+
+export const metadata: Metadata = {
+  title: 'Property Verification Services - 100% Legal & Document Checks',
+  description: 'Understand Nestara Estates 4-step property verification process. Rigorous legal, document, ownership, and physical property checks for stress-free transactions.',
+  keywords: [
+    'property verification',
+    'real estate legal check',
+    'title deed verification',
+    'verified property listings',
+    'Nestara Estates'
+  ],
+  alternates: {
+    canonical: '/verification',
+  },
+}
 
 export default function VerificationPage() {
   return (

@@ -25,6 +25,9 @@
    - Fixed a local Gradle build crash by bumping `react-native-worklets` to `^0.13.0` (resolving an incompatibility with `react-native-reanimated@4.7.0`).
    - Fixed a Vercel build failure where a stray `apps/web/package-lock.json` caused Vercel to run `npm install` instead of `pnpm`, breaking module hoisting.
 
+### Recent Verifications
+- **Google Authentication**: Verified and working in production.
+- **Device & APK Testing**: Verified working on physical devices (Push Notifications, Dark Mode, APK release).
+
 ### Next Steps / Pending Features
-- **Google Authentication**: The `signInWithGoogle` function in the mobile app is fully implemented in the code, but requires ensuring Google Cloud Client IDs are perfectly wired in Supabase production to function flawlessly.
-- **Testing**: Ensure the APK is thoroughly tested on a physical device for the Push Notification and Dark Mode flows.
+- **Codebase Review**: Proceed with Web App Dashboard & User Profile review as tracked in `CODE_REVIEW_TRACKER.md`.

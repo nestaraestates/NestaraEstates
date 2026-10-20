@@ -1,6 +1,21 @@
+import type { Metadata } from 'next'
 import Link from 'next/link'
 import { Smartphone, Download, CheckCircle2, ShieldCheck, Zap, Bell, Camera, MessageSquare, Globe, ArrowRight, Gauge, Cpu } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+
+export const metadata: Metadata = {
+  title: 'Download Android App - Native Speed Real Estate on Mobile',
+  description: 'Download the official Nestara Estates Android APK. Enjoy instant push notifications, real-time messaging, map search, and native camera uploads.',
+  keywords: [
+    'Nestara Estates app',
+    'real estate android app',
+    'download Nestara apk',
+    'property app India'
+  ],
+  alternates: {
+    canonical: '/downloads',
+  },
+}
 
 export default function DownloadsPage() {
   const downloadLink = "https://github.com/nestaraestates/nestara-estates-releases/releases/download/nestaraestates.apk/NestaraEstates.apk";

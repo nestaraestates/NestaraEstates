@@ -1,3 +1,4 @@
+import type { Metadata } from 'next'
 import { createClient } from '@/utils/supabase/server'
 import { notFound } from 'next/navigation'
 import { RequestQuoteModal } from './RequestQuoteModal'
@@ -6,6 +7,44 @@ import { Button } from '@/components/ui/button'
 import { MapPin, Briefcase, IndianRupee, Star, ShieldCheck, CheckCircle2 , Link as LinkIcon, ExternalLink } from 'lucide-react'
 import { ReviewForm } from './ReviewForm'
 import { formatIndianNumber } from '@/utils/format'
+
+export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
+  const { id } = await params
+  const supabase = await createClient()
+
+  const { data: pro } = await supabase
+    .from('professional_profiles')
+    .select('*, profiles (full_name, avatar_url)')
+    .eq('id', id)
+    .single()
+
+  if (!pro) {
+    return {
+      title: 'Professional Not Found | Nestara Estates',
+    }
+  }
+
+  const name = pro.company_name || pro.profiles?.full_name || 'Verified Professional'
+  const role = pro.sub_category ? `${pro.category} (${pro.sub_category})` : pro.category
+  const title = `${name} - ${role} | Nestara Estates`
+  const description = `Hire ${name}, verified ${role} on Nestara Estates. Experience: ${pro.years_experience || 0}+ years. Service radius: ${pro.service_radius_km || 50} km. View portfolio and reviews.`
+
+  return {
+    title,
+    description,
+    openGraph: {
+      title,
+      description,
+      images: pro.profiles?.avatar_url ? [{ url: pro.profiles.avatar_url }] : [],
+      type: 'profile',
+    },
+    twitter: {
+      card: 'summary',
+      title,
+      description,
+    },
+  }
+}
 
 export default async function ProfessionalProfilePage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
@@ -54,7 +93,7 @@ export default async function ProfessionalProfilePage({ params }: { params: Prom
               <div className="flex items-end gap-6">
                 <div className="w-24 h-24 rounded-2xl bg-white border-4 border-white shadow-lg overflow-hidden flex items-center justify-center">
                   {pro.profiles?.avatar_url ? (
-                    <img src={pro.profiles.avatar_url} alt={pro.company_name} className="w-full h-full object-cover" />
+                    <img src={pro.profiles.avatar_url} alt={pro.company_name} loading="lazy" decoding="async" className="w-full h-full object-cover" />
                   ) : (
                     <Briefcase className="w-10 h-10 text-surface-400" />
                   )}
@@ -146,7 +185,7 @@ export default async function ProfessionalProfilePage({ params }: { params: Prom
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 {portfolio.map((item: any) => (
                   <div key={item.id} className="group relative rounded-xl overflow-hidden border border-surface-200">
-                    <img src={item.media_urls[0]} alt={item.title} className="w-full h-48 object-cover group-hover:scale-105 transition-transform duration-300" />
+                    <img src={item.media_urls[0]} alt={item.title} loading="lazy" decoding="async" className="w-full h-48 object-cover group-hover:scale-105 transition-transform duration-300" />
                     <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent flex flex-col justify-end p-4">
                       <h4 className="text-white font-bold text-sm">{item.title}</h4>
                       <p className="text-surface-300 text-xs">{item.project_type}</p>
@@ -180,7 +219,7 @@ export default async function ProfessionalProfilePage({ params }: { params: Prom
                     <div className="flex justify-between items-start mb-2">
                       <div className="flex items-center gap-3">
                         <div className="w-10 h-10 rounded-full bg-surface-200 overflow-hidden">
-                          {rev.profiles?.avatar_url && <img src={rev.profiles.avatar_url} className="w-full h-full object-cover" />}
+                          {rev.profiles?.avatar_url && <img src={rev.profiles.avatar_url} loading="lazy" decoding="async" className="w-full h-full object-cover" />}
                         </div>
                         <div>
                           <p className="font-bold text-surface-900 text-sm">{rev.profiles?.full_name || 'Anonymous Client'}</p>

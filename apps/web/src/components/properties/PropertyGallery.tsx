@@ -67,6 +67,8 @@ export function PropertyGallery({ media, defaultImage }: PropertyGalleryProps) {
           <img 
             src={images[0]} 
             alt="Main property view" 
+            fetchPriority="high"
+            decoding="async"
             className="w-full h-full object-contain bg-zinc-100 transition-transform duration-500 group-hover:scale-105" 
           />
         </div>
@@ -81,6 +83,8 @@ export function PropertyGallery({ media, defaultImage }: PropertyGalleryProps) {
               <img 
                 src={images[1]} 
                 alt="Property view 2" 
+                loading="lazy"
+                decoding="async"
                 className="w-full h-full object-contain bg-zinc-100 transition-transform duration-500 group-hover:scale-105" 
               />
             </div>
@@ -98,6 +102,8 @@ export function PropertyGallery({ media, defaultImage }: PropertyGalleryProps) {
                 <img 
                   src={images[2]} 
                   alt="Property view 3" 
+                  loading="lazy"
+                  decoding="async"
                   className="w-full h-full object-contain bg-zinc-100 transition-transform duration-500 group-hover:scale-105" 
                 />
               </div>

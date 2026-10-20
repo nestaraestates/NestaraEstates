@@ -1,4 +1,4 @@
-;
+import type { Metadata } from 'next'
 import { Suspense } from "react";
 import { createStaticClient } from '@/utils/supabase/static'
 import { PropertyCard } from '@/components/properties/PropertyCard'
@@ -9,6 +9,21 @@ import { Search, Filter } from 'lucide-react'
 import { PropertyFilters } from '@/components/properties/PropertyFilters'
 import { RealtimePropertiesListener } from '@/components/properties/RealtimePropertiesListener'
 
+export const metadata: Metadata = {
+  title: 'Commercial Properties for Sale & Lease - Offices, Retail & Land',
+  description: 'Find prime commercial spaces, retail shops, offices, and plots for lease or purchase across top business districts on Nestara Estates.',
+  keywords: [
+    'commercial real estate',
+    'office space for rent',
+    'commercial shops for sale',
+    'industrial plots',
+    'commercial lease',
+    'Nestara Estates'
+  ],
+  alternates: {
+    canonical: '/commercial',
+  },
+}
 
 export default async function CommercialPropertiesPage({ searchParams }: { searchParams: Promise<{ [key: string]: string | string[] | undefined }> }) {
   const resolvedParams = await searchParams;

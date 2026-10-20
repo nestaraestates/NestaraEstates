@@ -1,5 +1,20 @@
+import type { Metadata } from 'next'
 import { Suspense } from 'react'
 import { CompareMatrix } from './CompareMatrix'
+
+export const metadata: Metadata = {
+  title: 'Compare Properties Side-by-Side - Price, BHK & Features',
+  description: 'Compare multiple real estate properties side-by-side on price, area, BHK, verification status, and amenities on Nestara Estates.',
+  keywords: [
+    'compare properties',
+    'property comparison tool',
+    'real estate comparison matrix',
+    'Nestara Estates'
+  ],
+  alternates: {
+    canonical: '/compare',
+  },
+}
 
 export default function ComparePage() {
   return (

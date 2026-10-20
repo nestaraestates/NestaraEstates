@@ -14,20 +14,56 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Nestara Estates - Find a Property You Can Trust",
-  description: "Discover, compare, verify and connect with premium properties through Nestara Estates.",
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || 'https://nestaraestates.com'),
+  title: {
+    default: "Nestara Estates - Find a Property You Can Trust",
+    template: "%s | Nestara Estates",
+  },
+  description: "Discover, compare, verify and connect with premium properties through Nestara Estates. Search houses, apartments, villas, and commercial real estate.",
+  keywords: [
+    "real estate",
+    "buy property",
+    "rent apartment",
+    "commercial real estate",
+    "verified properties",
+    "India real estate",
+    "home construction",
+    "interior designers",
+    "property verification",
+    "Nestara Estates",
+    "EMI calculator",
+    "house for sale"
+  ],
+  authors: [{ name: "Nestara Estates" }],
+  creator: "Nestara Estates",
+  publisher: "Nestara Estates",
+  alternates: {
+    canonical: '/',
+  },
   openGraph: {
     title: "Nestara Estates - Find a Property You Can Trust",
     description: "Discover, compare, verify and connect with premium properties through Nestara Estates.",
     url: 'https://nestaraestates.com',
     siteName: 'Nestara Estates',
+    locale: 'en_IN',
     type: 'website',
   },
   twitter: {
     card: 'summary_large_image',
     title: "Nestara Estates - Find a Property You Can Trust",
     description: "Discover, compare, verify and connect with premium properties through Nestara Estates.",
-  }
+  },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      'max-video-preview': -1,
+      'max-image-preview': 'large',
+      'max-snippet': -1,
+    },
+  },
 };
 
 export const viewport: Viewport = {

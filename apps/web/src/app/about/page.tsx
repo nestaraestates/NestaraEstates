@@ -1,4 +1,19 @@
+import type { Metadata } from 'next'
 import { Building2, Target, Eye, ShieldCheck, Users, TrendingUp } from 'lucide-react'
+
+export const metadata: Metadata = {
+  title: 'About Us - Modern, Transparent Real Estate Platform',
+  description: 'Learn about Nestara Estates, our mission to modernize real estate discovery, legal verification, and trusted property transactions across India.',
+  keywords: [
+    'about Nestara Estates',
+    'real estate company India',
+    'trusted property portal',
+    'real estate verification platform'
+  ],
+  alternates: {
+    canonical: '/about',
+  },
+}
 
 export default function AboutPage() {
   return (
