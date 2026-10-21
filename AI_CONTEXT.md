@@ -24,6 +24,7 @@
 5. **Build & Infrastructure Fixes**:
    - Fixed a local Gradle build crash by bumping `react-native-worklets` to `^0.13.0` (resolving an incompatibility with `react-native-reanimated@4.7.0`).
    - Fixed a Vercel build failure where a stray `apps/web/package-lock.json` caused Vercel to run `npm install` instead of `pnpm`, breaking module hoisting.
+   - Cleaned repository hygiene: purged 24,000+ lines of obsolete scratch test scripts, stray lockfiles (`apps/admin/package-lock.json`, sub-app `pnpm-lock.yaml`s), duplicate text/PDF dumps, legacy applied patch files, and consolidated all database migrations (0001–0016) centrally into `/supabase/migrations/`. Verified full clean builds of `nestara-admin` and `nestara-web`.
 
 ### Recent Verifications
 - **Google Authentication**: Verified and working in production.
