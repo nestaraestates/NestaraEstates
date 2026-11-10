@@ -14,7 +14,7 @@ export async function POST(req: Request) {
   const { data: adminProfiles } = await supabase
     .from('profiles')
     .select('id, email, role')
-    .or('role.eq.admin,email.eq.nestaraestates@gmail.com,email.eq.vineethbpawar@gmail.com')
+    .or('role.eq.ADMIN,role.eq.SUPER_ADMIN,role.eq.admin,email.eq.nestaraestates@gmail.com,email.eq.vineethbpawar@gmail.com')
     .limit(1)
 
   const receiver_id = adminProfiles?.[0]?.id

@@ -1,5 +1,6 @@
 import { createServerClient } from '@supabase/ssr'
 import { NextResponse, type NextRequest } from 'next/server'
+import { isSuperAdmin } from '@/lib/admin'
 
 export async function updateSession(request: NextRequest) {
   let supabaseResponse = NextResponse.next({ request })
@@ -21,10 +22,32 @@ export async function updateSession(request: NextRequest) {
 
   const { data: { user } } = await supabase.auth.getUser()
 
-  if (!user && !request.nextUrl.pathname.startsWith('/login')) {
+  const pathname = request.nextUrl.pathname
+  const isAuthRoute = pathname.startsWith('/login') || pathname.startsWith('/signup') || pathname.startsWith('/auth')
+
+  if (!user && !isAuthRoute) {
     const url = request.nextUrl.clone()
     url.pathname = '/login'
     return NextResponse.redirect(url)
+  }
+
+  if (user && !isAuthRoute) {
+    const isSuper = isSuperAdmin(user.email)
+    if (!isSuper) {
+      const { data: profile } = await supabase
+        .from('profiles')
+        .select('role')
+        .eq('id', user.id)
+        .single()
+      const role = profile?.role
+      const isAdmin = role === 'ADMIN' || role === 'admin' || role === 'SUPER_ADMIN'
+      if (!isAdmin) {
+        const url = request.nextUrl.clone()
+        url.pathname = '/login'
+        url.search = '?error=' + encodeURIComponent('Unauthorized: You do not have admin privileges for this portal.')
+        return NextResponse.redirect(url)
+      }
+    }
   }
 
   return supabaseResponse

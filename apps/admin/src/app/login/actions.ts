@@ -44,8 +44,8 @@ export async function signup(formData: FormData) {
   const password = formData.get('password') as string
   const fullName = formData.get('full_name') as string
 
-
-  const role = formData.get('role') as string || 'USER'
+  // Force default role to USER for any public registration attempt
+  const role = 'USER'
 
   const { error } = await supabase.auth.signUp({
     email,
@@ -62,11 +62,7 @@ export async function signup(formData: FormData) {
     redirect(`/signup?error=${encodeURIComponent(error.message)}`)
   }
 
-  if (role === 'DEALER') {
-    redirect('/')
-  } else {
-    redirect('/')
-  }
+  redirect('/')
 }
 
 export async function loginWithGoogle() {
