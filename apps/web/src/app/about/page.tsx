@@ -1,5 +1,9 @@
 import type { Metadata } from 'next'
-import { Building2, Target, Eye, ShieldCheck, Users, TrendingUp } from 'lucide-react'
+import { Target, Eye, ShieldCheck, Users, TrendingUp } from 'lucide-react'
+import {
+  ArchitecturalPanel,
+  ArchitecturalSectionHeader,
+} from '@/components/design-system/ArchitecturalSurface'
 
 export const metadata: Metadata = {
   title: 'About Us - Modern, Transparent Real Estate Platform',
@@ -17,65 +21,63 @@ export const metadata: Metadata = {
 
 export default function AboutPage() {
   return (
-    <div className="container mx-auto px-4 py-8 max-w-6xl">
+    <div className="container mx-auto px-4 py-10 max-w-6xl space-y-16">
       {/* Hero Section */}
-      <div className="text-center mb-16 space-y-4">
-        <h1 className="text-2xl md:text-2xl font-black text-zinc-900 dark:text-white tracking-tight">
-          About <span className="text-amber-500">Nestara Estates</span>
-        </h1>
-        <p className="text-xl text-zinc-600 dark:text-zinc-400 max-w-3xl mx-auto">
-          We are building a modern, technology-driven real-estate platform focused on making property buying, selling, renting, and verification simpler, safer, and more transparent.
-        </p>
-      </div>
+      <ArchitecturalSectionHeader
+        eyebrow="Our Platform"
+        title="About Nestara Estates"
+        description="We are building a modern, architectural 3D-first real estate platform focused on making property buying, selling, renting, and legal verification simpler, safer, and more transparent."
+        align="center"
+      />
 
       {/* Mission & Vision */}
-      <div className="grid md:grid-cols-2 gap-4 mb-20">
-        <div className="bg-zinc-50 dark:bg-zinc-900 rounded-xl p-4 border border-zinc-200 dark:border-zinc-800">
-          <div className="bg-amber-100 dark:bg-amber-900/30 w-14 h-14 flex items-center justify-center rounded-xl mb-6 text-amber-600 dark:text-amber-400">
+      <div className="grid md:grid-cols-2 gap-6">
+        <ArchitecturalPanel elevation="2" className="p-6 sm:p-8">
+          <div className="bg-brand-50 dark:bg-brand-950/50 w-14 h-14 flex items-center justify-center rounded-2xl mb-5 text-brand-600 dark:text-brand-400">
             <Target className="h-7 w-7" />
           </div>
-          <h2 className="text-2xl font-bold mb-4 text-zinc-900 dark:text-white">Our Mission</h2>
-          <p className="text-zinc-600 dark:text-zinc-400 leading-relaxed">
-            To make property discovery, transactions, and verification more transparent, convenient, and technology-driven. We believe that finding your dream home or next investment should be an exciting journey, not a stressful ordeal.
+          <h2 className="text-2xl font-bold mb-3 text-surface-900 dark:text-white">Our Mission</h2>
+          <p className="text-surface-600 dark:text-surface-400 leading-relaxed">
+            To make property discovery, spatial inspection, transactions, and verification more transparent and technology-driven across India.
           </p>
-        </div>
+        </ArchitecturalPanel>
 
-        <div className="bg-zinc-50 dark:bg-zinc-900 rounded-xl p-4 border border-zinc-200 dark:border-zinc-800">
-          <div className="bg-amber-100 dark:bg-amber-900/30 w-14 h-14 flex items-center justify-center rounded-xl mb-6 text-amber-600 dark:text-amber-400">
+        <ArchitecturalPanel elevation="2" className="p-6 sm:p-8">
+          <div className="bg-brand-50 dark:bg-brand-950/50 w-14 h-14 flex items-center justify-center rounded-2xl mb-5 text-brand-600 dark:text-brand-400">
             <Eye className="h-7 w-7" />
           </div>
-          <h2 className="text-2xl font-bold mb-4 text-zinc-900 dark:text-white">Our Vision</h2>
-          <p className="text-zinc-600 dark:text-zinc-400 leading-relaxed">
-            To become the most trusted property-tech platform connecting all stakeholders—buyers, sellers, tenants, and verified dealers. We envision a future where every real estate transaction is backed by verified data and seamless digital experiences.
+          <h2 className="text-2xl font-bold mb-3 text-surface-900 dark:text-white">Our Vision</h2>
+          <p className="text-surface-600 dark:text-surface-400 leading-relaxed">
+            To become the most trusted property-tech platform connecting buyers, sellers, builders, and verified dealers through authentic digital experiences.
           </p>
-        </div>
+        </ArchitecturalPanel>
       </div>
 
       {/* Core Values */}
-      <div className="mb-20">
-        <h2 className="text-2xl font-bold text-center mb-12 text-zinc-900 dark:text-white">Why Nestara Was Created</h2>
-        <div className="grid md:grid-cols-3 gap-4">
-          <div className="text-center">
-            <div className="mx-auto bg-emerald-50 dark:bg-emerald-900/20 w-16 h-16 flex items-center justify-center rounded-full mb-4 text-emerald-600">
-              <ShieldCheck className="h-8 w-8" />
+      <div>
+        <h2 className="text-2xl font-bold text-center mb-10 text-surface-900 dark:text-white">Why Nestara Was Created</h2>
+        <div className="grid md:grid-cols-3 gap-6">
+          <ArchitecturalPanel elevation="1" className="p-6 text-center">
+            <div className="mx-auto bg-emerald-50 dark:bg-emerald-900/20 w-14 h-14 flex items-center justify-center rounded-2xl mb-4 text-emerald-600">
+              <ShieldCheck className="h-7 w-7" />
             </div>
-            <h3 className="text-xl font-bold mb-2">Trust & Transparency</h3>
-            <p className="text-zinc-600 dark:text-zinc-400 text-sm">Every property undergoes strict verification to ensure you get exactly what you see.</p>
-          </div>
-          <div className="text-center">
-            <div className="mx-auto bg-purple-50 dark:bg-purple-900/20 w-16 h-16 flex items-center justify-center rounded-full mb-4 text-purple-600">
-              <TrendingUp className="h-8 w-8" />
+            <h3 className="text-xl font-bold mb-2">Trust &amp; Transparency</h3>
+            <p className="text-surface-600 dark:text-surface-400 text-sm">Every listing undergoes structured legal and identity verification so you explore with confidence.</p>
+          </ArchitecturalPanel>
+          <ArchitecturalPanel elevation="1" className="p-6 text-center">
+            <div className="mx-auto bg-brand-50 dark:bg-brand-950/40 w-14 h-14 flex items-center justify-center rounded-2xl mb-4 text-brand-600">
+              <TrendingUp className="h-7 w-7" />
             </div>
-            <h3 className="text-xl font-bold mb-2">Technology First</h3>
-            <p className="text-zinc-600 dark:text-zinc-400 text-sm">Advanced search, smart calculators, and digital processes make real estate faster.</p>
-          </div>
-          <div className="text-center">
-            <div className="mx-auto bg-amber-50 dark:bg-amber-900/20 w-16 h-16 flex items-center justify-center rounded-full mb-4 text-amber-600">
-              <Users className="h-8 w-8" />
+            <h3 className="text-xl font-bold mb-2">3D Spatial Technology</h3>
+            <p className="text-surface-600 dark:text-surface-400 text-sm">Interactive 3D architectural exploration, geospatial search, and smart calculators make real estate clearer.</p>
+          </ArchitecturalPanel>
+          <ArchitecturalPanel elevation="1" className="p-6 text-center">
+            <div className="mx-auto bg-amber-50 dark:bg-amber-900/20 w-14 h-14 flex items-center justify-center rounded-2xl mb-4 text-amber-600">
+              <Users className="h-7 w-7" />
             </div>
-            <h3 className="text-xl font-bold mb-2">Convenience</h3>
-            <p className="text-zinc-600 dark:text-zinc-400 text-sm">Discovery, comparison, verification, and communication—all in one single platform.</p>
-          </div>
+            <h3 className="text-xl font-bold mb-2">End-to-End Convenience</h3>
+            <p className="text-surface-600 dark:text-surface-400 text-sm">Discovery, comparison, verification, custom builds, and direct messaging in one unified platform.</p>
+          </ArchitecturalPanel>
         </div>
       </div>
     </div>

@@ -25,6 +25,7 @@ import { ShareButton } from '@/components/properties/ShareButton'
 import { FadeIn, ArchitecturalReveal } from '@/components/FadeIn'
 import { BuyerInteractionTabs } from '@/components/buyer/BuyerInteractionTabs'
 import { formatIndianCurrencyShort } from '@/lib/formatPrice'
+import { PropertySpatialStudy } from '@/components/3d/PropertySpatialStudy'
 import {
   ArchitecturalPanel,
   ArchitecturalSectionHeader,
@@ -311,6 +312,17 @@ export default async function PropertyDetailPage({
                   </div>
                 )}
               </ArchitecturalPanel>
+            </ArchitecturalReveal>
+
+            {/* Interactive 3D Architectural Massing & Cutaway Spatial Study */}
+            <ArchitecturalReveal>
+              <PropertySpatialStudy
+                title={property.title}
+                propertyType={property.type ?? null}
+                bhk={property.bhk ?? null}
+                areaSqft={property.area_sqft ?? null}
+                hasFloorplanAsset={floorplans.length > 0}
+              />
             </ArchitecturalReveal>
 
             {/* Verification Trust Panel */}

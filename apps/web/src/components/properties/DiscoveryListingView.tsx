@@ -6,6 +6,8 @@ import { PropertyCard } from '@/components/properties/PropertyCard'
 import { PropertyFilters } from '@/components/properties/PropertyFilters'
 import { RealtimePropertiesListener } from '@/components/properties/RealtimePropertiesListener'
 import { DiscoveryGridTransition } from '@/components/properties/DiscoveryGridTransition'
+import { Discovery3DPortfolioSection } from '@/components/3d/Discovery3DPortfolioSection'
+import type { DistrictPropertyNode } from '@/components/3d/types'
 import {
   ArchitecturalPanel,
   ArchitecturalSectionHeader,
@@ -52,6 +54,21 @@ export function DiscoveryListingView({
   resetHref,
 }: DiscoveryListingViewProps) {
   const items = properties ?? []
+  const worldNodes: DistrictPropertyNode[] = items.map((property) => ({
+    id: property.id,
+    title: property.title,
+    price: property.price,
+    location: property.location,
+    city: property.city,
+    bhk: property.bhk,
+    bathrooms: property.bathrooms,
+    area_sqft: property.area_sqft,
+    is_verified: property.is_verified,
+    purpose: property.purpose,
+    imageUrl:
+      property.property_media?.find((m) => m.media_type === 'IMAGE')?.url ||
+      FALLBACK_PROPERTY_IMAGE,
+  }))
 
   return (
     <div className="min-h-screen bg-surface-50 dark:bg-surface-950">
@@ -84,49 +101,51 @@ export function DiscoveryListingView({
         </Suspense>
 
         <DiscoveryGridTransition filterKey={filterKey}>
-          {items.length === 0 ? (
-            <ArchitecturalPanel
-              elevation="1"
-              className="flex flex-col items-center justify-center py-14 px-6 text-center"
-            >
-              <div className="w-16 h-16 bg-surface-100 dark:bg-surface-800 rounded-2xl flex items-center justify-center mb-4">
-                <Search className="h-8 w-8 text-surface-400" />
+          <Discovery3DPortfolioSection properties={worldNodes}>
+            {items.length === 0 ? (
+              <ArchitecturalPanel
+                elevation="1"
+                className="flex flex-col items-center justify-center py-14 px-6 text-center"
+              >
+                <div className="w-16 h-16 bg-surface-100 dark:bg-surface-800 rounded-2xl flex items-center justify-center mb-4">
+                  <Search className="h-8 w-8 text-surface-400" />
+                </div>
+                <h2 className="text-xl font-black text-surface-900 dark:text-white mb-2">
+                  No Properties Found
+                </h2>
+                <p className="text-surface-500 dark:text-surface-400 text-center max-w-md mb-6 text-sm sm:text-base">
+                  {emptyDescription}
+                </p>
+                <Link href={resetHref}>
+                  <Button variant="outline" className="rounded-xl font-bold">
+                    Reset Search Filters
+                  </Button>
+                </Link>
+              </ArchitecturalPanel>
+            ) : (
+              <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+                {items.map((property) => (
+                  <PropertyCard
+                    key={property.id}
+                    id={property.id}
+                    title={property.title}
+                    price={property.price}
+                    location={property.location}
+                    city={property.city}
+                    bhk={property.bhk || 0}
+                    bathrooms={property.bathrooms || 0}
+                    area={property.area_sqft || 0}
+                    imageUrl={
+                      property.property_media?.find((m) => m.media_type === 'IMAGE')?.url ||
+                      FALLBACK_PROPERTY_IMAGE
+                    }
+                    isVerified={property.is_verified}
+                    purpose={property.purpose}
+                  />
+                ))}
               </div>
-              <h2 className="text-xl font-black text-surface-900 dark:text-white mb-2">
-                No Properties Found
-              </h2>
-              <p className="text-surface-500 dark:text-surface-400 text-center max-w-md mb-6 text-sm sm:text-base">
-                {emptyDescription}
-              </p>
-              <Link href={resetHref}>
-                <Button variant="outline" className="rounded-xl font-bold">
-                  Reset Search Filters
-                </Button>
-              </Link>
-            </ArchitecturalPanel>
-          ) : (
-            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-              {items.map((property) => (
-                <PropertyCard
-                  key={property.id}
-                  id={property.id}
-                  title={property.title}
-                  price={property.price}
-                  location={property.location}
-                  city={property.city}
-                  bhk={property.bhk || 0}
-                  bathrooms={property.bathrooms || 0}
-                  area={property.area_sqft || 0}
-                  imageUrl={
-                    property.property_media?.find((m) => m.media_type === 'IMAGE')?.url ||
-                    FALLBACK_PROPERTY_IMAGE
-                  }
-                  isVerified={property.is_verified}
-                  purpose={property.purpose}
-                />
-              ))}
-            </div>
-          )}
+            )}
+          </Discovery3DPortfolioSection>
         </DiscoveryGridTransition>
       </div>
     </div>

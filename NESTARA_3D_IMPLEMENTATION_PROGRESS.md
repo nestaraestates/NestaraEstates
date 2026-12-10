@@ -1,7 +1,37 @@
 # NESTARA ESTATES — 3D TRANSFORMATION IMPLEMENTATION PROGRESS
 
 **Last Updated:** 2026-12-10  
-**Current Status:** All Phases (Zero through Six) Complete & Verified
+**Current Status:** Complete 3D-First Architectural World Transformation Implemented & Verified
+
+---
+
+## 3D-First Architectural World Engine Upgrade
+
+### 1. Reusable 3D Engine Modules Created (`apps/web/src/components/3d/`)
+- `apps/web/src/components/3d/types.ts` — Shared 3D interfaces (`DistrictPropertyNode`, `DistrictCameraPresetId`, `LightingMode`), camera flight presets (`Master District`, `Street Walk`, `Waterfront Villas`, `Tower Crown`), and WebGL / `prefers-reduced-motion` capability detection.
+- `apps/web/src/components/3d/proceduralMaterials.ts` — Physically based procedural PBR materials (`MeshPhysicalMaterial` / `MeshStandardMaterial`), in-memory canvas-generated glazed window grids (amber dusk illumination + crisp daylight sky reflection), travertine/limestone, cedar louvers, granite plaza stones, reflecting water basin, instancing helpers, and full GPU hierarchy disposal (`disposeThreeHierarchy`).
+- `apps/web/src/components/3d/buildingGenerators.ts` — Data-driven procedural architectural massing builder mapping real Supabase properties into representative `Apartment`, `Villa`, `Commercial Atrium`, or `Surveyed Plot` 3D parcels with proportional height/scale and raycastable `propertyId` metadata (explicitly labeled representative massing per Rule #8).
+- `apps/web/src/components/3d/ArchitecturalWorldCanvas.tsx` — Lazy-loaded navigable Three.js 3D Architectural District (`OrbitControls`, `WASD`/Arrow street walk, 4 camera viewpoint presets, `Daylight` / `Dusk` atmosphere & shadow maps, instanced skyline & trees, 3D raycast building selection, GPU-accelerated DOM beacon projection, contextual Supabase property inspection card, reduced-motion & non-WebGL fallbacks, and offscreen/visibility pause).
+- `apps/web/src/components/3d/Building3DInspector.tsx` — Orbitable multi-zone 3D Building & Interior Cutaway Explorer with clickable raycast floor plates (`Exterior 3D`), multi-room structural cutaway with clickable room pins (`Living Lounge`, `Kitchen & Dining`, `Master Suite`, `Private Terrace`), `Street Eye` preset, dynamic Plot/Villa/Tower massing profiles, and real-time `Daylight`/`Dusk` shadow switching.
+- `apps/web/src/components/3d/PlotBuild3DPreview.tsx` — Live parametric 3D construction & plot massing visualizer responding in real time to `plotSqft`, `floorsCount`, and assembly progress (`0–100%`).
+- `apps/web/src/components/3d/Discovery3DPortfolioSection.tsx` & `apps/web/src/components/3d/PropertySpatialStudy.tsx` — Live Supabase portfolio integration wrappers for discovery routes (`/buy`, `/rent`, `/commercial`) and property inspection (`/property/[id]`).
+
+### 2. Platform Routes & Experiences Integrated
+- `apps/web/src/app/page.tsx` & `apps/web/src/components/showcase/Homepage3DExperience.tsx` — Connected Homepage Hero directly to live Supabase properties inside `<ArchitecturalWorldCanvas>` (`Explore 3D District` toggles unobstructed 3D orbit/walk + clickable property beacons), upgraded `InteractiveSpacesShowcase` to `<Building3DInspector>`, and upgraded `ScrollToBuildSection` to `<PlotBuild3DPreview>`. Removed superseded static image showcase components (`HeroWebGLStage.tsx`, `PhotorealTowerExplorer.tsx`, `PanoramicViewer.tsx`, `PhotorealScrollBuild.tsx`).
+- `apps/web/src/components/properties/DiscoveryListingView.tsx` — Added live `3D + Grid` / `Full 3D World` / `Cards Only` switcher across `/buy`, `/rent`, and `/commercial` synced with Supabase filtered results.
+- `apps/web/src/app/property/[id]/page.tsx` — Embedded `<PropertySpatialStudy>` (`#spatial-inspector`) alongside real `PropertyGallery`, specs, verification trust panel, privacy-gated `PropertyMap`, calculators, and enquiries.
+- `apps/web/src/app/build-your-home/page.tsx` — Added live parametric `<PlotBuild3DPreview>` responding to user `Plot Size` and `Number of Floors` inputs alongside `createServiceRequest`.
+- `apps/web/src/app/about/page.tsx`, `apps/web/src/app/contact/page.tsx`, & `apps/web/src/app/tools/page.tsx` — Unified visual surface hierarchy (`ArchitecturalPanel` & `ArchitecturalSectionHeader`) across remaining public routes; added optional `id` prop support on `ArchitecturalSurface.tsx`.
+
+### 3. Verification Results (Post-Final Edit)
+- **TypeScript:** `pnpm --filter nestara-web exec tsc --noEmit` — **PASSED** (`0` errors); `pnpm --filter nestara-admin exec tsc --noEmit` — **PASSED** (`0` errors).
+- **Targeted ESLint (all touched `nestara-web` 3D engine & route files):** **PASSED** (`0` errors, `0` warnings).
+- **Production Builds:** `pnpm --filter nestara-web build` (Turbopack, `30/30` static/dynamic workers) and `pnpm --filter nestara-admin build` (webpack, `12/12` workers) — **PASSED**.
+- **Interactive Headless Chrome 3D QA (`nestara-web :3064` + `nestara-admin :3065`):** **PASSED** (`TOTAL_ERRORS: 0`):
+  - Homepage `/` desktop (`1440×900`): `canvases: 1`, `overflowX: false`; clicking `Explore 3D District` + `₹8 Cr` 3D parcel beacon navigated smoothly to the contextual property panel with real Supabase link `/property/e968e1f0-664d-4376-b121-b92691a47203#spatial-inspector`; scrolling & clicking `3D Cutaway` mounted all 3 interactive WebGL stages (`canvases: 3`, `roomButtons: 1`).
+  - `/build-your-home`: `canvases: 1`, `overflowX: false`; `/buy`: `canvases: 1`, `hasModeTabs: true`, `overflowX: false`; `/property/e968e1f0-664d-4376-b121-b92691a47203`: `hasInspector: true`, `canvases: 1`, `overflowX: false`.
+  - `prefers-reduced-motion: reduce`: `canvases: 0`, `fallbackNotice: true` (clean static fallback rendered).
+  - Mobile (`390×844`) `/`: `canvases: 1`, `overflowX: false`, `scrollWidth: 390`, `innerWidth: 390`.
 
 ---
 

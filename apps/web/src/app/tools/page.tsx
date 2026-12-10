@@ -3,6 +3,10 @@ import { EmiCalculator } from '@/components/calculators/EmiCalculator'
 import { RentVsBuyCalculator } from '@/components/calculators/RentVsBuyCalculator'
 import { RoiCalculator } from '@/components/calculators/RoiCalculator'
 import { AreaConverter } from '@/components/calculators/AreaConverter'
+import {
+  ArchitecturalPanel,
+  ArchitecturalSectionHeader,
+} from '@/components/design-system/ArchitecturalSurface'
 
 export const metadata: Metadata = {
   title: 'Real Estate Financial Calculators - EMI, Rent vs Buy, ROI & Area Converter',
@@ -23,52 +27,47 @@ export const metadata: Metadata = {
 
 export default function ToolsPage() {
   return (
-    <div className="container mx-auto px-4 py-8 max-w-6xl">
-      <div className="text-center mb-16 space-y-4">
-        <h1 className="text-2xl md:text-2xl font-black text-zinc-900 dark:text-white tracking-tight">
-          Financial <span className="text-amber-500">Tools & Calculators</span>
-        </h1>
-        <p className="text-xl text-zinc-600 dark:text-zinc-400 max-w-2xl mx-auto">
-          Make smart, data-driven real estate decisions. Use our free tools to estimate EMIs, compare renting vs buying, convert areas, and calculate ROI.
-        </p>
-      </div>
+    <div className="container mx-auto px-4 py-10 max-w-6xl">
+      <ArchitecturalSectionHeader
+        eyebrow="Financial Clarity"
+        title="Financial Tools & Calculators"
+        description="Make smart, data-driven real estate decisions. Use our free tools to estimate EMIs, compare renting vs buying, convert areas, and calculate ROI."
+        align="center"
+        className="mb-12"
+      />
 
-      <div className="space-y-16">
-        {/* Mortgage / EMI Calculator */}
-        <section id="emi" className="scroll-mt-24">
+      <div className="space-y-10">
+        <ArchitecturalPanel id="emi" elevation="2" className="scroll-mt-24 p-6 sm:p-8">
           <div className="mb-6">
-            <h2 className="text-2xl font-bold text-zinc-900 dark:text-white">Mortgage / EMI Calculator</h2>
-            <p className="text-zinc-500 dark:text-zinc-400">Plan your home loan. Estimate your monthly EMI, total interest, and total payable amount.</p>
+            <h2 className="text-2xl font-bold text-surface-900 dark:text-white">Mortgage / EMI Calculator</h2>
+            <p className="text-surface-500 dark:text-surface-400">Plan your home loan. Estimate your monthly EMI, total interest, and total payable amount.</p>
           </div>
           <EmiCalculator />
-        </section>
+        </ArchitecturalPanel>
 
-        {/* Rent vs Buy Calculator */}
-        <section id="rent-vs-buy" className="scroll-mt-24 pt-8 border-t border-zinc-200 dark:border-zinc-800">
+        <ArchitecturalPanel id="rent-vs-buy" elevation="2" className="scroll-mt-24 p-6 sm:p-8">
           <div className="mb-6">
-            <h2 className="text-2xl font-bold text-zinc-900 dark:text-white">Rent vs Buy Calculator</h2>
-            <p className="text-zinc-500 dark:text-zinc-400">Compare the financial impact of buying a property versus continuing to rent over time.</p>
+            <h2 className="text-2xl font-bold text-surface-900 dark:text-white">Rent vs Buy Calculator</h2>
+            <p className="text-surface-500 dark:text-surface-400">Compare the financial impact of buying a property versus continuing to rent over time.</p>
           </div>
           <RentVsBuyCalculator />
-        </section>
+        </ArchitecturalPanel>
 
-        {/* ROI Calculator */}
-        <section id="roi" className="scroll-mt-24 pt-8 border-t border-zinc-200 dark:border-zinc-800">
+        <ArchitecturalPanel id="roi" elevation="2" className="scroll-mt-24 p-6 sm:p-8">
           <div className="mb-6">
-            <h2 className="text-2xl font-bold text-zinc-900 dark:text-white">Property ROI Calculator</h2>
-            <p className="text-zinc-500 dark:text-zinc-400">Evaluate an investment property. Calculate rental yields, appreciation, and total return on investment.</p>
+            <h2 className="text-2xl font-bold text-surface-900 dark:text-white">Property ROI Calculator</h2>
+            <p className="text-surface-500 dark:text-surface-400">Evaluate an investment property. Calculate rental yields, appreciation, and total return on investment.</p>
           </div>
           <RoiCalculator />
-        </section>
+        </ArchitecturalPanel>
 
-        {/* Area Converter */}
-        <section id="area-converter" className="scroll-mt-24 pt-8 border-t border-zinc-200 dark:border-zinc-800">
+        <ArchitecturalPanel id="area-converter" elevation="2" className="scroll-mt-24 p-6 sm:p-8">
           <div className="mb-6">
-            <h2 className="text-2xl font-bold text-zinc-900 dark:text-white">Area Converter</h2>
-            <p className="text-zinc-500 dark:text-zinc-400">Convert property measurements instantly between Sq Ft, Sq Meter, Acres, Hectares, Bigha, and Gunta.</p>
+            <h2 className="text-2xl font-bold text-surface-900 dark:text-white">Area Converter</h2>
+            <p className="text-surface-500 dark:text-surface-400">Convert property measurements instantly between Sq Ft, Sq Meter, Acres, Hectares, Bigha, and Gunta.</p>
           </div>
           <AreaConverter />
-        </section>
+        </ArchitecturalPanel>
       </div>
     </div>
   )

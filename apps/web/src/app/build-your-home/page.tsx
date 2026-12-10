@@ -1,16 +1,32 @@
 'use client'
 
 import { useState } from 'react'
+import dynamic from 'next/dynamic'
 import { createServiceRequest } from './actions'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { Card, CardContent } from '@/components/ui/card'
+import { CardContent } from '@/components/ui/card'
 import { HardHat, Ruler, Calendar, IndianRupee, MapPin, Loader2, Home } from 'lucide-react'
+import { ArchitecturalPanel } from '@/components/design-system/ArchitecturalSurface'
+
+const PlotBuild3DPreview = dynamic(
+  () => import('@/components/3d/PlotBuild3DPreview').then((mod) => mod.PlotBuild3DPreview),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="flex h-[320px] sm:h-[400px] w-full items-center justify-center rounded-2xl bg-[#090f17] text-xs font-bold text-emerald-400">
+        Loading 3D Plot Massing Studio...
+      </div>
+    ),
+  }
+)
 
 export default function BuildYourHomePage() {
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [errorMsg, setErrorMsg] = useState('')
+  const [plotSqft, setPlotSqft] = useState(2400)
+  const [floorsCount, setFloorsCount] = useState(2)
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault()
@@ -22,36 +38,63 @@ export default function BuildYourHomePage() {
     try {
       const res = await createServiceRequest(formData)
       if (res?.error) setErrorMsg(res.error)
-    } catch (err: any) {
-      setErrorMsg(err.message || 'Something went wrong')
+    } catch (err: unknown) {
+      setErrorMsg(err instanceof Error ? err.message : 'Something went wrong')
     } finally {
       setIsSubmitting(false)
     }
   }
 
   return (
-    <div className="min-h-screen bg-surface-50 py-12 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-3xl mx-auto">
+    <div className="min-h-screen bg-surface-50 dark:bg-surface-950 py-10 px-4 sm:px-6 lg:px-8">
+      <div className="max-w-6xl mx-auto">
         <div className="text-center mb-10">
-          <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-brand-100 mb-6">
-            <Home className="w-8 h-8 text-brand-600" />
+          <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-brand-100 dark:bg-brand-950/60 mb-4">
+            <Home className="w-7 h-7 text-brand-600 dark:text-brand-400" />
           </div>
-          <h1 className="text-4xl font-extrabold text-surface-900 tracking-tight mb-4">
-            Build Your Dream Home
+          <h1 className="text-3xl sm:text-4xl font-black text-surface-900 dark:text-white tracking-tight mb-3">
+            Build Your Dream Home in 3D
           </h1>
-          <p className="text-lg text-surface-600">
-            Tell us about your plot and vision. We will instantly connect you with verified Architects, Contractors, and Construction Workers in your city.
+          <p className="text-base sm:text-lg text-surface-600 dark:text-surface-400 max-w-2xl mx-auto">
+            Configure your plot dimensions and floors to preview live 3D architectural massing, then connect directly with verified architects and builders.
           </p>
         </div>
 
-        <Card className="border-surface-200 shadow-xl overflow-hidden rounded-2xl">
-          <div className="bg-brand-600 px-8 py-6">
-            <h2 className="text-xl font-bold text-white flex items-center gap-2">
-              <HardHat className="w-6 h-6" />
-              Project Requirements
-            </h2>
-            <p className="text-brand-100 text-sm mt-1">Fill out the details below to generate quotes.</p>
-          </div>
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+          {/* Live Parametric 3D Plot Studio */}
+          <ArchitecturalPanel elevation="2" tone="dark" className="lg:col-span-5 lg:sticky lg:top-24 p-4 sm:p-5 space-y-4">
+            <PlotBuild3DPreview
+              plotSqft={plotSqft}
+              floorsCount={floorsCount}
+              progress={1}
+              lighting="dusk"
+              heightClassName="h-[320px] sm:h-[380px]"
+            />
+            <div className="grid grid-cols-2 gap-3 text-xs">
+              <div className="rounded-xl border border-white/10 bg-white/5 p-3">
+                <span className="text-zinc-400 block">Footprint Target</span>
+                <span className="text-sm font-black text-white tabular-nums">{plotSqft} sq.ft</span>
+              </div>
+              <div className="rounded-xl border border-white/10 bg-white/5 p-3">
+                <span className="text-zinc-400 block">Elevation Stack</span>
+                <span className="text-sm font-black text-emerald-400">
+                  {floorsCount === 1 ? 'Ground Only' : `G + ${floorsCount - 1} Floors`}
+                </span>
+              </div>
+            </div>
+            <p className="text-[11px] text-zinc-400 leading-relaxed">
+              Representative parametric study updating dynamically as you adjust plot area and stories. Exact structural drawings will be prepared by your shortlisted architect.
+            </p>
+          </ArchitecturalPanel>
+
+          <ArchitecturalPanel elevation="2" className="lg:col-span-7 overflow-hidden rounded-2xl">
+            <div className="bg-zinc-950 px-6 sm:px-8 py-6 border-b border-white/10">
+              <h2 className="text-xl font-bold text-white flex items-center gap-2">
+                <HardHat className="w-6 h-6 text-emerald-400" />
+                Project Requirements
+              </h2>
+              <p className="text-zinc-400 text-sm mt-1">Fill out the details below to generate quotes.</p>
+            </div>
           
           <CardContent className="p-8">
             <form onSubmit={handleSubmit} className="space-y-8">
@@ -95,7 +138,16 @@ export default function BuildYourHomePage() {
                   <Label htmlFor="plot_size" className="flex items-center gap-2 text-surface-700">
                     <Ruler className="w-4 h-4 text-brand-500" /> Plot Size (sq.ft)
                   </Label>
-                  <Input id="plot_size" name="plot_size" type="number" required placeholder="e.g. 2400" className="h-12 text-base" />
+                  <Input
+                    id="plot_size"
+                    name="plot_size"
+                    type="number"
+                    required
+                    value={plotSqft}
+                    onChange={(e) => setPlotSqft(Math.max(400, Number(e.target.value) || 400))}
+                    placeholder="e.g. 2400"
+                    className="h-12 text-base"
+                  />
                 </div>
 
                 <div className="space-y-3">
@@ -106,6 +158,8 @@ export default function BuildYourHomePage() {
                     id="floors" 
                     name="floors" 
                     required 
+                    value={floorsCount === 4 ? '4+' : String(floorsCount)}
+                    onChange={(e) => setFloorsCount(e.target.value === '4+' ? 4 : Number(e.target.value) || 1)}
                     className="flex h-12 w-full items-center justify-between rounded-md border border-zinc-200 bg-white px-3 py-2 text-base ring-offset-white focus:outline-none focus:ring-2 focus:ring-zinc-950 focus:ring-offset-2"
                   >
                     <option value="1">1 (Ground Only)</option>
@@ -185,7 +239,8 @@ export default function BuildYourHomePage() {
               </div>
             </form>
           </CardContent>
-        </Card>
+          </ArchitecturalPanel>
+        </div>
       </div>
     </div>
   )

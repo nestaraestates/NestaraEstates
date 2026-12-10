@@ -8,6 +8,7 @@ export type SurfaceElevation = '1' | '2' | '3'
 export type SurfaceTone = 'light' | 'dark' | 'glass'
 
 interface ArchitecturalPanelProps {
+  id?: string
   children: ReactNode
   elevation?: SurfaceElevation
   tone?: SurfaceTone
@@ -33,6 +34,7 @@ const TONE_CLASSES: Record<SurfaceTone, string> = {
  * Dimensional surface panel implementing Nestara's architectural elevation and rim lighting tokens.
  */
 export function ArchitecturalPanel({
+  id,
   children,
   elevation = '1',
   tone = 'light',
@@ -40,6 +42,7 @@ export function ArchitecturalPanel({
 }: ArchitecturalPanelProps) {
   return (
     <div
+      id={id}
       className={cn(
         'relative rounded-2xl arch-transition',
         ELEVATION_CLASSES[elevation],

@@ -48,17 +48,45 @@ export default async function Home() {
   const { data: properties } = await supabase
     .from('properties')
     .select(`
-      id, title, price, location, city, bhk, bathrooms, area_sqft, is_verified, purpose, status, verification_status,
+      id, title, price, location, city, bhk, bathrooms, area_sqft, is_verified, purpose, type, status, verification_status,
       property_media ( url, media_type )
     `)
     .eq('status', 'AVAILABLE')
     .eq('verification_status', 'VERIFIED')
     .order('created_at', { ascending: false })
 
+  const worldNodes = (properties || []).map((p: {
+    id: string
+    title: string
+    price: number
+    location: string
+    city: string
+    bhk: number | null
+    bathrooms: number | null
+    area_sqft: number | null
+    is_verified: boolean
+    purpose: 'BUY' | 'RENT'
+    type?: string | null
+    property_media?: { url: string; media_type: string }[] | null
+  }) => ({
+    id: p.id,
+    title: p.title,
+    price: p.price,
+    location: p.location,
+    city: p.city,
+    bhk: p.bhk,
+    bathrooms: p.bathrooms,
+    area_sqft: p.area_sqft,
+    is_verified: p.is_verified,
+    purpose: p.purpose,
+    property_type: p.type ?? null,
+    imageUrl: p.property_media?.find((m) => m.media_type === 'IMAGE')?.url,
+  }))
+
   return (
     <div className="flex-1 bg-surface-50 dark:bg-surface-950">
-      {/* Live 3D Architectural Hero Section */}
-      <Hero3DSection />
+      {/* Live Navigable 3D Architectural World Hero */}
+      <Hero3DSection properties={worldNodes} />
 
       {/* Main Featured Properties Showcase (Verified Supabase Records) */}
       <section className="container mx-auto px-4 sm:px-6 lg:px-8 py-14 lg:py-24">

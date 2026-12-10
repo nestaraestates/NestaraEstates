@@ -5,9 +5,6 @@ import dynamic from 'next/dynamic'
 import Link from 'next/link'
 import {
   Building2,
-  Layers,
-  Eye,
-  Compass,
   Volume2,
   VolumeX,
   Sun,
@@ -19,6 +16,8 @@ import {
   MapPin,
   Hammer,
   CheckCircle2,
+  Compass,
+  Search,
 } from 'lucide-react'
 import { HomeSearch } from '@/components/properties/HomeSearch'
 import { Button } from '@/components/ui/button'
@@ -26,52 +25,54 @@ import { FadeIn, ArchitecturalReveal } from '@/components/FadeIn'
 import { ArchitecturalPanel, ArchitecturalSectionHeader } from '@/components/design-system/ArchitecturalSurface'
 import { ARCHITECTURAL_ZONES, BUILD_STAGES } from '@/data/showcaseSpaces'
 import { showcaseAudio } from '@/lib/showcaseAudio'
-import { PanoramicViewer } from './PanoramicViewer'
-import type { LightingMode, ShowcaseMode } from './PhotorealTowerExplorer'
+import type { DistrictPropertyNode, LightingMode } from '@/components/3d/types'
+import type { InspectorViewMode } from '@/components/3d/Building3DInspector'
 
-const HeroWebGLStage = dynamic(
-  () => import('./HeroWebGLStage').then((mod) => mod.HeroWebGLStage),
-  { ssr: false }
-)
-
-const PhotorealTowerExplorer = dynamic(
-  () => import('./PhotorealTowerExplorer').then((mod) => mod.PhotorealTowerExplorer),
+const ArchitecturalWorldCanvas = dynamic(
+  () => import('@/components/3d/ArchitecturalWorldCanvas').then((mod) => mod.ArchitecturalWorldCanvas),
   {
     ssr: false,
     loading: () => (
-      <div className="flex h-full w-full items-center justify-center bg-[#0a1320] text-xs font-medium text-zinc-400">
-        Loading spatial study...
+      <div className="flex h-[78vh] min-h-[540px] w-full items-center justify-center bg-[#09111a] text-xs font-bold uppercase tracking-widest text-emerald-400">
+        Loading Interactive 3D Architectural District...
       </div>
     ),
   }
 )
 
-const PhotorealScrollBuild = dynamic(
-  () => import('./PhotorealScrollBuild').then((mod) => mod.PhotorealScrollBuild),
+const Building3DInspector = dynamic(
+  () => import('@/components/3d/Building3DInspector').then((mod) => mod.Building3DInspector),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="flex h-full min-h-[420px] w-full items-center justify-center bg-[#0a1320] text-xs font-medium text-zinc-400">
+        Loading 3D building inspector...
+      </div>
+    ),
+  }
+)
+
+const PlotBuild3DPreview = dynamic(
+  () => import('@/components/3d/PlotBuild3DPreview').then((mod) => mod.PlotBuild3DPreview),
   {
     ssr: false,
     loading: () => (
       <div className="flex h-full w-full items-center justify-center bg-zinc-950 text-xs font-medium text-zinc-400">
-        Loading architectural sequence...
+        Loading 3D architectural sequence...
       </div>
     ),
   }
 )
 
-type ViewTab = ShowcaseMode | 'interior' | 'aerial'
-
-export function Hero3DSection() {
+export function Hero3DSection({
+  properties = [],
+}: {
+  properties?: DistrictPropertyNode[]
+}) {
   const [lighting, setLighting] = useState<LightingMode>('dusk')
   const [soundOn, setSoundOn] = useState(false)
-  const [parallax, setParallax] = useState({ x: 0, y: 0 })
-  const [webglReady, setWebglReady] = useState(false)
-
-  useEffect(() => {
-    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    if (prefersReduced) return
-    const timer = window.setTimeout(() => setWebglReady(true), 120)
-    return () => window.clearTimeout(timer)
-  }, [])
+  const [isWorldFocused, setIsWorldFocused] = useState(false)
+  const [selectedProperty, setSelectedProperty] = useState<DistrictPropertyNode | null>(null)
 
   const toggleSound = () => {
     const next = !soundOn
@@ -79,161 +80,158 @@ export function Hero3DSection() {
     showcaseAudio.setEnabled(next)
   }
 
-  const handlePointerMove = (e: React.PointerEvent<HTMLElement>) => {
-    if (
-      e.pointerType === 'touch' ||
-      (typeof window !== 'undefined' &&
-        window.matchMedia('(prefers-reduced-motion: reduce)').matches)
-    ) {
-      return
-    }
-    const nx = (e.clientX / Math.max(window.innerWidth, 1) - 0.5) * 2
-    const ny = (e.clientY / Math.max(window.innerHeight, 1) - 0.5) * 2
-    setParallax({ x: -nx * 10, y: -ny * 6 })
-  }
-
   return (
-    <section
-      onPointerMove={handlePointerMove}
-      onPointerLeave={() => setParallax({ x: 0, y: 0 })}
-      className="relative flex min-h-[76vh] items-center justify-center overflow-hidden bg-[#060b10]"
-    >
-      {/* Non-WebGL & Instant Initial Render Architectural Fallback */}
-      <div
-        className="pointer-events-none absolute inset-0 transition-transform duration-500 ease-out"
-        style={{
-          transform: `translate3d(${parallax.x}px, ${parallax.y}px, 0) scale(1.05)`,
+    <section className="relative overflow-hidden bg-[#060b10]">
+      {/* Live Navigable 3D Waterfront District wired to real Supabase listings */}
+      <ArchitecturalWorldCanvas
+        properties={properties}
+        lighting={lighting}
+        onLightingChange={(m) => {
+          showcaseAudio.playToggle()
+          setLighting(m)
         }}
-      >
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src="/showcase/hero-estate.webp"
-          alt="Conceptual luxury waterfront architecture at twilight"
-          className={`h-full w-full object-cover object-center transition-all duration-700 ${
-            lighting === 'daylight' ? 'brightness-125 saturate-110' : 'brightness-90'
-          }`}
-        />
-      </div>
-
-      {/* Lazy-Loaded Interactive Three.js Architectural Camera Layer */}
-      {webglReady && <HeroWebGLStage lighting={lighting} />}
-
-      {/* Readability & architectural contrast vignette */}
-      <div
-        className={`pointer-events-none absolute inset-0 transition-colors duration-700 ${
-          lighting === 'dusk'
-            ? 'bg-gradient-to-b from-black/75 via-black/45 to-[#070d14]'
-            : 'bg-gradient-to-b from-slate-950/60 via-slate-900/35 to-[#070d14]'
-        }`}
+        onSelectProperty={(p) => {
+          setSelectedProperty(p)
+          if (p) {
+            showcaseAudio.playSelectWhoosh()
+            setIsWorldFocused(true)
+          }
+        }}
+        mode="hero"
+        heightClassName="h-[78vh] min-h-[560px]"
+        showTopControls={isWorldFocused || selectedProperty !== null}
+        showBeacons={isWorldFocused || selectedProperty !== null}
       />
 
-      {/* Interactive Lighting & Sound Controls */}
-      <div className="absolute top-4 right-4 z-20 flex items-center gap-2">
-        <button
-          type="button"
-          onClick={() => {
-            showcaseAudio.playToggle()
-            setLighting((prev) => (prev === 'dusk' ? 'daylight' : 'dusk'))
-          }}
-          className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-black/55 px-3.5 py-1.5 text-xs font-semibold text-zinc-100 backdrop-blur-md hover:border-brand-400 transition-colors"
-        >
-          {lighting === 'dusk' ? (
-            <>
-              <Sun className="h-3.5 w-3.5 text-amber-400" />
-              Daylight
-            </>
-          ) : (
-            <>
-              <Sunset className="h-3.5 w-3.5 text-amber-400" />
-              Dusk Lights
-            </>
-          )}
-        </button>
-
-        <button
-          type="button"
-          onClick={toggleSound}
-          aria-label={soundOn ? 'Mute sound effects' : 'Enable sound effects'}
-          className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-semibold backdrop-blur-md transition-colors ${
-            soundOn
-              ? 'border-brand-400 bg-brand-600/80 text-white'
-              : 'border-white/15 bg-black/55 text-zinc-200 hover:border-white/30'
-          }`}
-        >
-          {soundOn ? <Volume2 className="h-3.5 w-3.5" /> : <VolumeX className="h-3.5 w-3.5" />}
-          {soundOn ? 'SFX On' : 'SFX Off'}
-        </button>
-      </div>
-
-      {/* Conceptual Architectural Callouts (Desktop) */}
-      <div className="pointer-events-none hidden lg:block">
-        <div className="absolute left-8 bottom-20 z-10 rounded-2xl border border-white/15 bg-black/60 px-4 py-3 backdrop-blur-xl arch-elevation-2 arch-rim-top">
-          <p className="text-[11px] font-bold uppercase tracking-wider text-brand-400">Architectural Standard</p>
-          <p className="text-sm font-bold text-white mt-0.5">Verified Discovery Across India</p>
-          <p className="text-xs text-zinc-300">Apartments · Villas · Commercial · Plots</p>
-        </div>
-        <div className="absolute right-8 bottom-20 z-10 rounded-2xl border border-white/15 bg-black/60 px-4 py-3 backdrop-blur-xl arch-elevation-2 arch-rim-top">
-          <p className="text-[11px] font-bold uppercase tracking-wider text-amber-400">Spatial Experience</p>
-          <p className="text-sm font-bold text-white mt-0.5">Interactive Spatial Studies</p>
-          <p className="text-xs text-zinc-300">Explore verified homes & build workflows</p>
-        </div>
-      </div>
-
-      {/* Center Hero Content + Search */}
-      <div className="container relative z-10 mx-auto px-4 sm:px-6 lg:px-8 text-center py-16">
-        <FadeIn delay={0.05}>
-          <a
-            href="#interactive-3d-showcase"
-            className="inline-flex items-center gap-2 rounded-full bg-black/45 px-4 py-2 text-sm font-medium text-brand-300 mb-6 border border-white/20 backdrop-blur-md hover:border-brand-400/70 transition-colors"
+      {/* Quick Top-Right World Controls before entering Free 3D Mode */}
+      {!isWorldFocused && !selectedProperty && (
+        <div className="absolute top-4 right-4 z-20 flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => {
+              showcaseAudio.playSelectWhoosh()
+              setIsWorldFocused(true)
+            }}
+            className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/60 bg-emerald-600/90 px-4 py-1.5 text-xs font-bold text-white shadow-lg shadow-emerald-600/25 backdrop-blur-md hover:bg-emerald-500 transition-colors"
           >
-            <Sparkles className="h-4 w-4 text-brand-400" />
-            <span>Interactive Architectural Platform</span>
-            <ArrowRight className="h-3.5 w-3.5" />
-          </a>
-        </FadeIn>
+            <Compass className="h-3.5 w-3.5" />
+            Explore 3D District
+          </button>
 
-        <FadeIn delay={0.12}>
-          <h1 className="mb-5 text-4xl font-black tracking-tighter text-white sm:text-5xl md:text-6xl lg:text-7xl drop-shadow-2xl">
-            Find a Property <br className="hidden sm:block" />
-            <span className="text-brand-400">You Can Trust.</span>
-          </h1>
-        </FadeIn>
+          <button
+            type="button"
+            onClick={() => {
+              showcaseAudio.playToggle()
+              setLighting((prev) => (prev === 'dusk' ? 'daylight' : 'dusk'))
+            }}
+            className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-black/60 px-3.5 py-1.5 text-xs font-semibold text-zinc-100 backdrop-blur-md hover:border-emerald-400 transition-colors"
+          >
+            {lighting === 'dusk' ? (
+              <>
+                <Sun className="h-3.5 w-3.5 text-amber-400" />
+                Daylight
+              </>
+            ) : (
+              <>
+                <Sunset className="h-3.5 w-3.5 text-amber-400" />
+                Dusk Lights
+              </>
+            )}
+          </button>
 
-        <FadeIn delay={0.18}>
-          <p className="mx-auto mb-10 max-w-2xl text-base text-zinc-100 sm:text-xl font-medium leading-relaxed drop-shadow-md">
-            Discover, compare, verify and connect with real properties and custom home professionals across India on Nestara Estates.
-          </p>
-        </FadeIn>
+          <button
+            type="button"
+            onClick={toggleSound}
+            aria-label={soundOn ? 'Mute sound effects' : 'Enable sound effects'}
+            className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-semibold backdrop-blur-md transition-colors ${
+              soundOn
+                ? 'border-brand-400 bg-brand-600/80 text-white'
+                : 'border-white/15 bg-black/60 text-zinc-200 hover:border-white/30'
+            }`}
+          >
+            {soundOn ? <Volume2 className="h-3.5 w-3.5" /> : <VolumeX className="h-3.5 w-3.5" />}
+            {soundOn ? 'SFX On' : 'SFX Off'}
+          </button>
+        </div>
+      )}
 
-        <FadeIn delay={0.24}>
-          <div className="max-w-4xl mx-auto bg-white/15 p-3 sm:p-4 rounded-2xl backdrop-blur-xl border border-white/20 arch-elevation-3 arch-rim-top">
-            <HomeSearch />
+      {/* Search Overlay Mode vs Unobstructed 3D World Mode */}
+      {!isWorldFocused && !selectedProperty ? (
+        <div className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center bg-gradient-to-b from-black/60 via-black/35 to-[#070d14]/85">
+          <div className="container mx-auto px-4 sm:px-6 lg:px-8 text-center py-12">
+            <FadeIn delay={0.05}>
+              <button
+                type="button"
+                onClick={() => {
+                  showcaseAudio.playSelectWhoosh()
+                  setIsWorldFocused(true)
+                }}
+                className="pointer-events-auto inline-flex items-center gap-2 rounded-full bg-black/55 px-4 py-2 text-sm font-medium text-brand-300 mb-5 border border-white/20 backdrop-blur-md hover:border-brand-400 transition-colors"
+              >
+                <Sparkles className="h-4 w-4 text-brand-400" />
+                <span>Enter Interactive 3D District ({properties.length} Live Parcels)</span>
+                <ArrowRight className="h-3.5 w-3.5" />
+              </button>
+            </FadeIn>
+
+            <FadeIn delay={0.12}>
+              <h1 className="mb-4 text-4xl font-black tracking-tighter text-white sm:text-5xl md:text-6xl lg:text-7xl drop-shadow-2xl">
+                Find a Property <br className="hidden sm:block" />
+                <span className="text-brand-400">You Can Trust.</span>
+              </h1>
+            </FadeIn>
+
+            <FadeIn delay={0.18}>
+              <p className="mx-auto mb-8 max-w-2xl text-base text-zinc-100 sm:text-xl font-medium leading-relaxed drop-shadow-md">
+                Explore real verified properties across a navigable 3D architectural district, inspect buildings, or search directly across India.
+              </p>
+            </FadeIn>
+
+            <FadeIn delay={0.24}>
+              <div className="pointer-events-auto max-w-4xl mx-auto bg-white/15 p-3 sm:p-4 rounded-2xl backdrop-blur-xl border border-white/20 arch-elevation-3 arch-rim-top">
+                <HomeSearch />
+              </div>
+            </FadeIn>
+
+            <FadeIn delay={0.3}>
+              <div className="mt-7 flex flex-wrap items-center justify-center gap-4 sm:gap-10 text-sm font-semibold text-zinc-200">
+                <span className="flex items-center gap-2">
+                  <span className="rounded-full bg-brand-500/25 p-1.5">
+                    <ShieldCheck className="h-4 w-4 text-brand-300" />
+                  </span>
+                  Verified Listings
+                </span>
+                <span className="flex items-center gap-2">
+                  <span className="rounded-full bg-brand-500/25 p-1.5">
+                    <MapPin className="h-4 w-4 text-brand-300" />
+                  </span>
+                  Prime Locations
+                </span>
+                <span className="flex items-center gap-2">
+                  <span className="rounded-full bg-brand-500/25 p-1.5">
+                    <Building2 className="h-4 w-4 text-brand-300" />
+                  </span>
+                  Interactive 3D Exploration
+                </span>
+              </div>
+            </FadeIn>
           </div>
-        </FadeIn>
-
-        <FadeIn delay={0.3}>
-          <div className="mt-8 flex flex-wrap items-center justify-center gap-4 sm:gap-10 text-sm font-semibold text-zinc-200">
-            <span className="flex items-center gap-2">
-              <div className="rounded-full bg-brand-500/25 p-1.5">
-                <ShieldCheck className="h-4 w-4 text-brand-300" />
-              </div>
-              Verified Listings
-            </span>
-            <span className="flex items-center gap-2">
-              <div className="rounded-full bg-brand-500/25 p-1.5">
-                <MapPin className="h-4 w-4 text-brand-300" />
-              </div>
-              Prime Locations
-            </span>
-            <span className="flex items-center gap-2">
-              <div className="rounded-full bg-brand-500/25 p-1.5">
-                <Building2 className="h-4 w-4 text-brand-300" />
-              </div>
-              Architectural Clarity
-            </span>
-          </div>
-        </FadeIn>
-      </div>
+        </div>
+      ) : (
+        <div className="pointer-events-none absolute top-16 sm:top-4 left-1/2 -translate-x-1/2 z-20">
+          <button
+            type="button"
+            onClick={() => {
+              setSelectedProperty(null)
+              setIsWorldFocused(false)
+            }}
+            className="pointer-events-auto inline-flex items-center gap-2 rounded-full border border-white/20 bg-zinc-950/85 px-4 py-1.5 text-xs font-bold text-white shadow-xl backdrop-blur-xl hover:border-emerald-400 transition-colors"
+          >
+            <Search className="h-3.5 w-3.5 text-emerald-400" />
+            Show Hero Search
+          </button>
+        </div>
+      )}
     </section>
   )
 }
@@ -241,11 +239,10 @@ export function Hero3DSection() {
 export function InteractiveSpacesShowcase() {
   const sectionRef = useRef<HTMLElement>(null)
   const [inView, setInView] = useState(false)
-  const [viewTab, setViewTab] = useState<ViewTab>('tower')
+  const [viewMode, setViewMode] = useState<InspectorViewMode>('exterior')
   const [lighting, setLighting] = useState<LightingMode>('dusk')
   const [selectedLevel, setSelectedLevel] = useState<number>(6)
-  const [hoveredLevel, setHoveredLevel] = useState<number | null>(null)
-  const [activeRoomId, setActiveRoomId] = useState<string | null>('living')
+  const [activeRoomId, setActiveRoomId] = useState<string>('living')
   const [soundOn, setSoundOn] = useState(showcaseAudio.isEnabled())
 
   useEffect(() => {
@@ -265,8 +262,7 @@ export function InteractiveSpacesShowcase() {
   }, [])
 
   const activeZone =
-    ARCHITECTURAL_ZONES.find((z) => z.level === (hoveredLevel ?? selectedLevel)) ??
-    ARCHITECTURAL_ZONES[3]
+    ARCHITECTURAL_ZONES.find((z) => z.level === selectedLevel) ?? ARCHITECTURAL_ZONES[3]
 
   const handleSelectFloor = (level: number) => {
     showcaseAudio.playSelectWhoosh()
@@ -275,18 +271,6 @@ export function InteractiveSpacesShowcase() {
     if (found && found.roomZones.length > 0) {
       setActiveRoomId(found.roomZones[0].id)
     }
-  }
-
-  const handleHoverFloor = (level: number | null) => {
-    if (level !== hoveredLevel) {
-      if (level !== null) showcaseAudio.playHoverTick(level / 3)
-      setHoveredLevel(level)
-    }
-  }
-
-  const handleSwitchTab = (tab: ViewTab) => {
-    showcaseAudio.playSelectWhoosh()
-    setViewTab(tab)
   }
 
   const toggleSound = () => {
@@ -306,8 +290,8 @@ export function InteractiveSpacesShowcase() {
           <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 mb-8">
             <ArchitecturalSectionHeader
               eyebrow="Conceptual Architectural Study"
-              title="Spatial Architecture — Before You Shortlist"
-              description="Explore our conceptual tower zones, interactive 3D cutaway spatial layout, and dusk-to-daylight atmosphere alongside verified properties."
+              title="3D Spatial Architecture — Rotate, Slice & Inspect"
+              description="Orbit our conceptual 3D tower facade, click floor plates directly on the WebGL model, or switch to the 3D interior cutaway to walk through room zones."
               tone="dark"
             />
 
@@ -353,74 +337,31 @@ export function InteractiveSpacesShowcase() {
           <ArchitecturalPanel
             elevation="3"
             tone="dark"
-            className="lg:col-span-8 relative min-h-[380px] sm:min-h-[500px] rounded-3xl overflow-hidden"
+            className="lg:col-span-8 relative min-h-[420px] sm:min-h-[520px] rounded-3xl overflow-hidden"
           >
             {inView ? (
-              viewTab === 'tower' || viewTab === 'floorplan' ? (
-                <PhotorealTowerExplorer
-                  mode={viewTab}
-                  lighting={lighting}
-                  selectedLevel={selectedLevel}
-                  hoveredLevel={hoveredLevel}
-                  activeZone={activeZone}
-                  activeRoomId={activeRoomId}
-                  onHoverLevel={handleHoverFloor}
-                  onSelectLevel={handleSelectFloor}
-                  onSelectRoom={setActiveRoomId}
-                />
-              ) : (
-                <PanoramicViewer
-                  plate={viewTab}
-                  lighting={lighting}
-                  onToggleLighting={() => setLighting((p) => (p === 'dusk' ? 'daylight' : 'dusk'))}
-                  unitLabel={`Conceptual Study · ${activeZone.zoneCode} Zone`}
-                />
-              )
+              <Building3DInspector
+                title="Conceptual Tower & Cutaway Study"
+                subtitle={`${activeZone.zoneCode} Zone · ${activeZone.title}`}
+                lighting={lighting}
+                onLightingChange={setLighting}
+                viewMode={viewMode}
+                onViewModeChange={(m) => {
+                  showcaseAudio.playSelectWhoosh()
+                  setViewMode(m)
+                }}
+                selectedLevel={selectedLevel}
+                onSelectLevel={handleSelectFloor}
+                activeRoomId={activeRoomId}
+                onSelectRoom={setActiveRoomId}
+                heightClassName="h-[440px] sm:h-[520px]"
+                disclosureLabel="Interactive 3D Architectural Study (Click Floor Plates or Orbit)"
+              />
             ) : (
-              <div className="flex h-full w-full items-center justify-center bg-[#0a1320] text-xs font-medium text-zinc-400">
-                Preparing spatial study...
+              <div className="flex h-full min-h-[440px] w-full items-center justify-center bg-[#0a1320] text-xs font-medium text-zinc-400">
+                Preparing interactive 3D architecture...
               </div>
             )}
-
-            {(viewTab === 'tower' || viewTab === 'floorplan') && (
-              <div className="pointer-events-none absolute top-4 left-4 flex items-center gap-2 z-10">
-                <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-black/65 px-3.5 py-1.5 text-xs font-semibold text-white backdrop-blur-md">
-                  <span className="h-2 w-2 rounded-full bg-brand-400 animate-pulse" />
-                  {viewTab === 'tower'
-                    ? `Architectural Zone: ${activeZone.zoneCode}`
-                    : `3D Spatial Cutaway · ${activeZone.zoneCode} Zone`}
-                </div>
-              </div>
-            )}
-
-            <div className="absolute bottom-4 left-1/2 -translate-x-1/2 z-20 w-[94%] sm:w-auto">
-              <div className="flex items-center justify-center gap-1 rounded-2xl border border-white/15 bg-black/75 p-1.5 backdrop-blur-xl arch-elevation-3 overflow-x-auto">
-                {[
-                  { id: 'tower' as ViewTab, label: 'Elevation', icon: Building2 },
-                  { id: 'floorplan' as ViewTab, label: '3D Cutaway', icon: Layers },
-                  { id: 'interior' as ViewTab, label: 'Interior Study', icon: Eye },
-                  { id: 'aerial' as ViewTab, label: 'Masterplan', icon: Compass },
-                ].map((item) => {
-                  const active = viewTab === item.id
-                  const Icon = item.icon
-                  return (
-                    <button
-                      key={item.id}
-                      type="button"
-                      onClick={() => handleSwitchTab(item.id)}
-                      className={`flex items-center gap-1.5 whitespace-nowrap rounded-xl px-3.5 py-2 text-xs font-bold transition-all ${
-                        active
-                          ? 'bg-brand-500 text-white shadow-lg shadow-brand-500/25'
-                          : 'text-zinc-300 hover:bg-white/10 hover:text-white'
-                      }`}
-                    >
-                      <Icon className="h-3.5 w-3.5" />
-                      <span>{item.label}</span>
-                    </button>
-                  )
-                })}
-              </div>
-            </div>
           </ArchitecturalPanel>
 
           <ArchitecturalPanel
@@ -433,21 +374,22 @@ export function InteractiveSpacesShowcase() {
                 <span className="text-xs font-bold uppercase tracking-wider text-zinc-400">
                   Architectural Zone
                 </span>
-                <span className="text-xs font-semibold text-brand-400">Conceptual Model</span>
+                <span className="text-xs font-semibold text-brand-400">Live 3D Raycast</span>
               </div>
 
               <div className="grid grid-cols-4 gap-2 mb-5">
                 {[...ARCHITECTURAL_ZONES]
                   .sort((a, b) => a.level - b.level)
                   .map((zone) => {
-                    const isActive = (hoveredLevel ?? selectedLevel) === zone.level
+                    const isActive = selectedLevel === zone.level
                     return (
                       <button
                         key={zone.level}
                         type="button"
-                        onMouseEnter={() => setHoveredLevel(zone.level)}
-                        onMouseLeave={() => setHoveredLevel(null)}
-                        onClick={() => handleSelectFloor(zone.level)}
+                        onClick={() => {
+                          setViewMode('exterior')
+                          handleSelectFloor(zone.level)
+                        }}
                         className={`rounded-xl border py-2.5 text-center transition-all ${
                           isActive
                             ? 'border-brand-400 bg-brand-500/20 text-white shadow-md shadow-brand-500/10'
@@ -467,7 +409,7 @@ export function InteractiveSpacesShowcase() {
                 <p className="text-xs text-zinc-400 mt-1.5 leading-relaxed">{activeZone.spatialNote}</p>
               </div>
 
-              {viewTab === 'floorplan' ? (
+              {viewMode === 'interior' ? (
                 <div className="space-y-3">
                   <div className="flex items-center justify-between">
                     <p className="text-xs font-bold uppercase tracking-wider text-brand-400">
@@ -475,10 +417,10 @@ export function InteractiveSpacesShowcase() {
                     </p>
                     <button
                       type="button"
-                      onClick={() => handleSwitchTab('tower')}
+                      onClick={() => setViewMode('exterior')}
                       className="text-xs font-semibold text-zinc-400 hover:text-white underline"
                     >
-                      Back to Tower
+                      Back to Exterior 3D
                     </button>
                   </div>
                   <div className="grid grid-cols-1 gap-2">
@@ -528,11 +470,11 @@ export function InteractiveSpacesShowcase() {
                       <div className="mt-3 flex items-center gap-2">
                         <button
                           type="button"
-                          onClick={() => handleSwitchTab('floorplan')}
+                          onClick={() => setViewMode('interior')}
                           className="inline-flex items-center gap-1.5 rounded-lg bg-white/10 hover:bg-brand-500 px-3 py-1.5 text-xs font-bold text-white transition-colors"
                         >
                           <Maximize2 className="h-3 w-3" />
-                          View Cutaway
+                          View 3D Cutaway
                         </button>
                         <Link
                           href={item.ctaHref}
@@ -635,13 +577,13 @@ export function ScrollToBuildSection() {
             <div>
               <div className="inline-flex items-center gap-2 rounded-full border border-amber-500/30 bg-amber-500/10 px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-amber-400 mb-3">
                 <Hammer className="h-3.5 w-3.5" />
-                Scroll-Based Architectural Storytelling
+                Live Parametric 3D Build Studio
               </div>
               <h2 className="text-3xl sm:text-4xl font-black tracking-tight text-white">
-                Watch Your Dream Home Come Together in Real Time
+                Watch Your Dream Home Assemble in Real Time
               </h2>
               <p className="mt-2.5 text-zinc-400 text-base">
-                Have a plot instead of a ready flat? Scroll—or tap any phase below—to see how Nestara’s verified architects and builders take you from survey to handover.
+                Have a plot instead of a ready flat? Orbit, scrub, or tap any phase below to inspect how Nestara’s verified architects assemble structure from foundation to handover.
               </p>
             </div>
 
@@ -695,7 +637,7 @@ export function ScrollToBuildSection() {
             <div className="flex flex-wrap items-center gap-3 pt-2">
               <Link href="/build-your-home">
                 <Button className="h-12 px-6 rounded-xl bg-brand-500 hover:bg-brand-600 text-white font-bold">
-                  Start Your Custom Build
+                  Open 3D Home Builder
                   <ArrowRight className="h-4 w-4 ml-1.5" />
                 </Button>
               </Link>
@@ -713,26 +655,24 @@ export function ScrollToBuildSection() {
           <ArchitecturalPanel
             elevation="3"
             tone="dark"
-            className="lg:col-span-7 relative aspect-video w-full rounded-3xl overflow-hidden bg-zinc-950"
+            className="lg:col-span-7 relative w-full rounded-3xl overflow-hidden bg-zinc-950"
           >
             {inView ? (
-              <PhotorealScrollBuild progress={progress} />
+              <PlotBuild3DPreview
+                plotSqft={2400}
+                floorsCount={2}
+                progress={progress}
+                lighting="dusk"
+                heightClassName="h-[360px] sm:h-[440px]"
+                badgeText={`Stage ${BUILD_STAGES[activeStageIndex].step}: ${BUILD_STAGES[activeStageIndex].title} (${Math.round(progress * 100)}%)`}
+              />
             ) : (
-              <div className="flex h-full w-full items-center justify-center bg-zinc-950 text-xs font-medium text-zinc-400">
-                Preparing architectural sequence...
+              <div className="flex h-[360px] sm:h-[440px] w-full items-center justify-center bg-zinc-950 text-xs font-medium text-zinc-400">
+                Preparing 3D parametric sequence...
               </div>
             )}
 
-            <div className="pointer-events-none absolute top-4 left-4 right-4 flex items-center justify-between gap-2 z-10">
-              <div className="rounded-full border border-white/15 bg-black/65 px-3.5 py-1.5 text-xs font-bold text-white backdrop-blur-md">
-                Stage {BUILD_STAGES[activeStageIndex].step}: {BUILD_STAGES[activeStageIndex].title}
-              </div>
-              <div className="rounded-full border border-white/15 bg-black/65 px-3 py-1.5 text-xs font-mono text-brand-400 backdrop-blur-md">
-                {Math.round(progress * 100)}% Built
-              </div>
-            </div>
-
-            <div className="absolute bottom-4 left-4 right-4 z-10 flex items-center gap-3 rounded-2xl border border-white/15 bg-black/75 px-4 py-2.5 backdrop-blur-xl">
+            <div className="border-t border-white/10 bg-zinc-950/90 px-4 py-3 flex items-center gap-3">
               <span className="text-[11px] font-bold uppercase tracking-wider text-zinc-300 shrink-0">
                 Assembly
               </span>
@@ -745,7 +685,7 @@ export function ScrollToBuildSection() {
                   setIsManualLock(true)
                   setProgress(Number(e.target.value) / 100)
                 }}
-                aria-label="Scrub building construction progress"
+                aria-label="Scrub 3D building construction progress"
                 className="w-full accent-emerald-500 cursor-pointer"
               />
               {isManualLock && (
