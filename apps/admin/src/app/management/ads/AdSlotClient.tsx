@@ -9,7 +9,16 @@ import { createClient } from '@/utils/supabase/client'
 import { addAd, toggleAdStatus, deleteAd, updateAd } from './actions'
 import { Trash2, Link as LinkIcon, Loader2, Upload, Edit } from 'lucide-react'
 
-export default function AdSlotClient({ slot }: { slot: any }) {
+interface AdSlotData {
+  id?: string
+  slot_number: number
+  empty?: boolean
+  image_url?: string
+  redirect_url?: string
+  is_active?: boolean
+}
+
+export default function AdSlotClient({ slot }: { slot: AdSlotData }) {
   const [isUploading, setIsUploading] = useState(false)
   const [redirectUrl, setRedirectUrl] = useState(slot?.redirect_url || '')
   const [file, setFile] = useState<File | null>(null)
@@ -39,33 +48,36 @@ export default function AdSlotClient({ slot }: { slot: any }) {
       }
       
       if (slot.empty) {
+        if (!finalImageUrl) return
         await addAd(slot.slot_number, finalImageUrl, redirectUrl)
-      } else {
+      } else if (slot.id) {
         await updateAd(slot.id, { image_url: finalImageUrl, redirect_url: redirectUrl })
         setIsEditing(false)
       }
       
       setFile(null)
       if (slot.empty) setRedirectUrl('')
-    } catch (e: any) {
-      alert(e.message)
+    } catch (e: unknown) {
+      alert(e instanceof Error ? e.message : 'Upload failed')
     } finally {
       setIsUploading(false)
     }
   }
 
   const handleToggle = async (checked: boolean) => {
+    if (!slot.id) return
     await toggleAdStatus(slot.id, checked)
   }
 
   const handleDelete = async () => {
+    if (!slot.id) return
     if (!confirm('Are you sure you want to delete this ad?')) return
     await deleteAd(slot.id)
   }
 
   return (
-    <Card className="border-zinc-200 shadow-sm overflow-hidden flex flex-col h-full">
-      <CardHeader className="bg-zinc-50/50 border-b border-zinc-100 py-4">
+    <Card className="border-zinc-200/90 arch-elevation-1 hover:arch-elevation-2 arch-transition overflow-hidden flex flex-col h-full">
+      <CardHeader className="bg-zinc-50/70 border-b border-zinc-100 py-4">
         <div className="flex items-center justify-between">
           <CardTitle className="text-lg">Slot {slot.slot_number}</CardTitle>
           {!slot.empty && (
@@ -74,7 +86,7 @@ export default function AdSlotClient({ slot }: { slot: any }) {
               
               <button
                 onClick={() => handleToggle(!slot.is_active)}
-                className={`w-10 h-6 rounded-full transition-colors flex items-center px-1 ${slot.is_active ? 'bg-blue-600' : 'bg-zinc-300'}`}
+                className={`w-10 h-6 rounded-full transition-colors flex items-center px-1 ${slot.is_active ? 'bg-emerald-600' : 'bg-zinc-300'}`}
               >
                 <div className={`w-4 h-4 bg-white rounded-full transition-transform ${slot.is_active ? 'translate-x-4' : 'translate-x-0'}`} />
               </button>

@@ -43,16 +43,16 @@ export default async function SellerChatPage({ params }: { params: Promise<{ id:
   const { data: messages } = messagesRes
 
   return (
-    <div className="h-full flex flex-col -mx-4 -mt-4 md:mx-0 md:mt-0 bg-white">
+    <div className="h-full flex flex-col -mx-4 -mt-4 md:mx-0 md:mt-0 bg-white rounded-2xl border border-zinc-200/80 overflow-hidden arch-elevation-1">
       {/* Header */}
-      <div className="bg-white border-b border-zinc-200 px-4 py-3 flex items-center justify-between sticky top-0 z-10">
+      <div className="bg-white border-b border-zinc-200 px-4 py-3.5 flex items-center justify-between sticky top-0 z-10">
         <div className="flex items-center gap-3">
-          <Link href={`/properties/${id}`} className="h-8 w-8 rounded-full bg-zinc-50 flex items-center justify-center text-zinc-500 border border-zinc-200 hover:bg-zinc-100">
+          <Link href={`/properties/${id}`} className="h-9 w-9 rounded-xl bg-zinc-50 flex items-center justify-center text-zinc-600 border border-zinc-200 hover:bg-zinc-100 arch-transition">
             <ChevronLeft className="h-5 w-5" />
           </Link>
           <div>
-            <h1 className="font-bold text-zinc-900 leading-tight truncate max-w-[200px] sm:max-w-md">Chat with Seller: {property.profiles?.full_name || 'Unknown'}</h1>
-            <p className="text-[10px] uppercase font-bold text-blue-600 truncate max-w-[200px] sm:max-w-md">{property.title}</p>
+            <h1 className="font-bold text-zinc-950 leading-tight truncate max-w-[200px] sm:max-w-md">Chat with Seller: {property.profiles?.full_name || 'Unknown'}</h1>
+            <p className="text-[10px] uppercase tracking-wider font-bold text-emerald-700 truncate max-w-[200px] sm:max-w-md">{property.title}</p>
           </div>
         </div>
       </div>

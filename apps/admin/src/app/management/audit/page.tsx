@@ -1,8 +1,8 @@
 import { createClient } from '@/utils/supabase/server'
 import { redirect } from 'next/navigation'
-import { ShieldCheck, Key, Search, Clock, Activity, Target } from 'lucide-react'
-import { Card } from '@/components/ui/card'
+import { ShieldCheck, Key, Clock, Target } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { ArchitecturalPageHeader, ArchitecturalPanel } from '@/components/design-system/ArchitecturalSurface'
 
 export const dynamic = 'force-dynamic'
 
@@ -21,17 +21,17 @@ export default async function AuditLogsPage({
   if (!isUnlocked) {
     return (
       <div className="flex flex-col items-center justify-center h-[70vh] max-w-md mx-auto text-center space-y-6">
-        <div className="h-20 w-20 bg-indigo-50 rounded-full flex items-center justify-center shadow-inner border border-indigo-100">
-          <ShieldCheck className="h-10 w-10 text-indigo-600" />
+        <div className="h-20 w-20 bg-emerald-50 rounded-2xl flex items-center justify-center border border-emerald-200 arch-elevation-1">
+          <ShieldCheck className="h-10 w-10 text-emerald-700" />
         </div>
         <div>
-          <h1 className="text-2xl font-bold text-zinc-900 mb-2">Audit Logs Secured</h1>
+          <h1 className="text-2xl font-bold text-zinc-950 mb-2">Audit Logs Secured</h1>
           <p className="text-zinc-500 text-sm">
             Viewing administrative audit logs requires the master security key.
           </p>
         </div>
         
-        <Card className="w-full p-6 shadow-sm border-zinc-200">
+        <ArchitecturalPanel elevation="2" className="w-full p-6">
           <form className="flex flex-col gap-4">
             <div className="flex items-center relative">
               <Key className="w-5 h-5 absolute left-3 text-zinc-400" />
@@ -39,14 +39,14 @@ export default async function AuditLogsPage({
                 type="password" 
                 name="key" 
                 placeholder="Enter Security Key..."
-                className="w-full pl-10 pr-4 py-2 border border-zinc-300 rounded-md focus:ring-indigo-500 focus:border-indigo-500 text-sm"
+                className="w-full pl-10 pr-4 py-2 border border-zinc-300 rounded-lg focus:ring-emerald-600 focus:border-emerald-600 text-sm"
               />
             </div>
-            <Button type="submit" className="w-full bg-indigo-600 hover:bg-indigo-700 text-white">
+            <Button type="submit" className="w-full bg-zinc-950 hover:bg-zinc-900 text-white">
               Unlock Logs
             </Button>
           </form>
-        </Card>
+        </ArchitecturalPanel>
       </div>
     )
   }
@@ -62,20 +62,14 @@ export default async function AuditLogsPage({
     .limit(100)
 
   return (
-    <div className="max-w-7xl mx-auto space-y-6">
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
-        <div>
-          <h1 className="text-2xl md:text-3xl font-bold text-zinc-900 tracking-tight flex items-center gap-3">
-            <Activity className="h-8 w-8 text-indigo-600" />
-            Admin Audit Logs
-          </h1>
-          <p className="text-zinc-500 mt-1 text-sm md:text-base">
-            Complete history of all administrative actions in Nestara Estates.
-          </p>
-        </div>
-      </div>
+    <div className="max-w-7xl mx-auto space-y-6 pb-10">
+      <ArchitecturalPageHeader
+        eyebrow="Security & Governance"
+        title="Admin Audit Logs"
+        description="Complete chronological history of all administrative actions in Nestara Estates."
+      />
 
-      <Card className="shadow-sm border-zinc-200 overflow-hidden">
+      <ArchitecturalPanel elevation="2" className="overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-sm text-left">
             <thead className="text-xs text-zinc-500 uppercase bg-zinc-50/50 border-y border-zinc-100">
@@ -88,7 +82,7 @@ export default async function AuditLogsPage({
             </thead>
             <tbody className="divide-y divide-zinc-100">
               {logs && logs.length > 0 ? (
-                logs.map((log: any) => (
+                logs.map((log: { id: string; created_at: string; action: string; target_id?: string | null; profiles?: { full_name?: string | null; email?: string | null } | null }) => (
                   <tr key={log.id} className="hover:bg-zinc-50/80 transition-colors">
                     <td className="px-6 py-4 whitespace-nowrap text-zinc-500 flex items-center gap-2">
                       <Clock className="h-4 w-4" />
@@ -123,7 +117,7 @@ export default async function AuditLogsPage({
             </tbody>
           </table>
         </div>
-      </Card>
+      </ArchitecturalPanel>
     </div>
   )
 }

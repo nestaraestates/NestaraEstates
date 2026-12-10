@@ -4,10 +4,19 @@ import { useRouter, useSearchParams } from 'next/navigation'
 import { useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { Search, SlidersHorizontal } from 'lucide-react'
+import { Search, SlidersHorizontal, MapPin, RotateCcw } from 'lucide-react'
 import { useLocation } from '@/components/layout/LocationContext'
+import { ArchitecturalPanel } from '@/components/design-system/ArchitecturalSurface'
 
-export function PropertyFilters() {
+interface PropertyFiltersProps {
+  showBhk?: boolean
+  showRadius?: boolean
+}
+
+export function PropertyFilters({
+  showBhk = true,
+  showRadius = true,
+}: PropertyFiltersProps) {
   const router = useRouter()
   const searchParams = useSearchParams()
   const { location } = useLocation()
@@ -19,40 +28,44 @@ export function PropertyFilters() {
   const [radius, setRadius] = useState(searchParams.get('radius') || '')
   const [isLocating, setIsLocating] = useState(false)
 
+  const activeFilterCount = [search, minPrice, maxPrice, bhk, radius].filter(Boolean).length
+
   const handleApplyFilters = (e: React.FormEvent) => {
     e.preventDefault()
-    
+
     const params = new URLSearchParams()
     if (search) params.set('search', search)
     if (minPrice) params.set('minPrice', minPrice)
     if (maxPrice) params.set('maxPrice', maxPrice)
     if (bhk) params.set('bhk', bhk)
-    
+
     if (radius) {
       if (location.lat && location.lng) {
-        params.set('lat', location.lat.toString());
-        params.set('lng', location.lng.toString());
-        params.set('radius', radius);
-        router.push(`?${params.toString()}`);
+        params.set('lat', location.lat.toString())
+        params.set('lng', location.lng.toString())
+        params.set('radius', radius)
+        router.push(`?${params.toString()}`)
       } else {
-        setIsLocating(true);
+        setIsLocating(true)
         navigator.geolocation.getCurrentPosition(
           (position) => {
-            params.set('lat', position.coords.latitude.toString());
-            params.set('lng', position.coords.longitude.toString());
-            params.set('radius', radius);
-            setIsLocating(false);
-            router.push(`?${params.toString()}`);
+            params.set('lat', position.coords.latitude.toString())
+            params.set('lng', position.coords.longitude.toString())
+            params.set('radius', radius)
+            setIsLocating(false)
+            router.push(`?${params.toString()}`)
           },
-          (error) => {
-            setIsLocating(false);
-            alert('Could not get your location. Please select it from the navbar or enable location permissions.');
+          () => {
+            setIsLocating(false)
+            alert(
+              'Could not get your location. Please select it from the navbar or enable location permissions.'
+            )
           }
-        );
+        )
       }
-      return;
+      return
     }
-    
+
     router.push(`?${params.toString()}`)
   }
 
@@ -66,83 +79,130 @@ export function PropertyFilters() {
   }
 
   return (
-    <div className="bg-white dark:bg-zinc-950 p-4 rounded-xl border border-zinc-200 dark:border-zinc-800 shadow-sm mb-8">
-      <form onSubmit={handleApplyFilters} className="flex flex-col md:flex-row gap-4 items-end">
-        
-        <div className="w-full md:w-1/3 space-y-1">
-          <label className="text-xs font-semibold text-zinc-500 uppercase">Location or Title</label>
+    <ArchitecturalPanel elevation="2" className="p-4 sm:p-5 mb-8">
+      <div className="mb-3.5 flex flex-wrap items-center justify-between gap-2 border-b border-surface-100 dark:border-surface-800 pb-3">
+        <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-surface-600 dark:text-surface-400">
+          <SlidersHorizontal className="h-3.5 w-3.5 text-brand-500" />
+          <span>Refine Discovery</span>
+          {activeFilterCount > 0 && (
+            <span className="rounded-full bg-brand-500/15 px-2 py-0.5 text-[11px] font-bold text-brand-700 dark:text-brand-300">
+              {activeFilterCount} active
+            </span>
+          )}
+        </div>
+
+        {location.city && location.city !== 'Anywhere' && (
+          <div className="inline-flex items-center gap-1.5 rounded-full border border-brand-200 bg-brand-50/70 px-3 py-1 text-xs font-semibold text-brand-700 dark:border-brand-800 dark:bg-brand-950/50 dark:text-brand-300">
+            <MapPin className="h-3 w-3" />
+            <span>Map Pin: {location.city}</span>
+          </div>
+        )}
+      </div>
+
+      <form
+        onSubmit={handleApplyFilters}
+        className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3.5 items-end"
+      >
+        <div className="sm:col-span-2 lg:col-span-4 space-y-1.5">
+          <label className="text-[11px] font-bold text-surface-500 uppercase tracking-wider">
+            Location or Title
+          </label>
           <div className="relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-zinc-400" />
-            <Input 
-              placeholder="Search city, area..." 
-              className="pl-9"
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-surface-400" />
+            <Input
+              placeholder="Search city, neighborhood, title..."
+              className="pl-9 h-10 rounded-xl bg-surface-50/70 dark:bg-surface-950 border-surface-200 dark:border-surface-800"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
             />
           </div>
         </div>
 
-        <div className="w-full md:w-1/6 space-y-1">
-          <label className="text-xs font-semibold text-zinc-500 uppercase">Min Price</label>
-          <Input 
-            type="number" 
-            placeholder="₹ 0" 
+        <div className="lg:col-span-2 space-y-1.5">
+          <label className="text-[11px] font-bold text-surface-500 uppercase tracking-wider">
+            Min Price
+          </label>
+          <Input
+            type="number"
+            placeholder="₹ 0"
+            className="h-10 rounded-xl bg-surface-50/70 dark:bg-surface-950 border-surface-200 dark:border-surface-800"
             value={minPrice}
             onChange={(e) => setMinPrice(e.target.value)}
           />
         </div>
 
-        <div className="w-full md:w-1/6 space-y-1">
-          <label className="text-xs font-semibold text-zinc-500 uppercase">Max Price</label>
-          <Input 
-            type="number" 
-            placeholder="Any" 
+        <div className="lg:col-span-2 space-y-1.5">
+          <label className="text-[11px] font-bold text-surface-500 uppercase tracking-wider">
+            Max Price
+          </label>
+          <Input
+            type="number"
+            placeholder="Any"
+            className="h-10 rounded-xl bg-surface-50/70 dark:bg-surface-950 border-surface-200 dark:border-surface-800"
             value={maxPrice}
             onChange={(e) => setMaxPrice(e.target.value)}
           />
         </div>
 
-        <div className="w-full md:w-1/6 space-y-1">
-          <label className="text-xs font-semibold text-zinc-500 uppercase">BHK</label>
-          <select 
-            className="flex h-10 w-full rounded-md border border-zinc-200 bg-white px-3 py-2 text-sm ring-offset-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-950 dark:border-zinc-800 dark:bg-zinc-950"
-            value={bhk}
-            onChange={(e) => setBhk(e.target.value)}
+        {showBhk && (
+          <div className="lg:col-span-1 space-y-1.5">
+            <label className="text-[11px] font-bold text-surface-500 uppercase tracking-wider">
+              BHK
+            </label>
+            <select
+              aria-label="Filter by bedrooms"
+              className="flex h-10 w-full rounded-xl border border-surface-200 bg-surface-50/70 px-2.5 py-2 text-sm text-surface-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 dark:border-surface-800 dark:bg-surface-950 dark:text-white"
+              value={bhk}
+              onChange={(e) => setBhk(e.target.value)}
+            >
+              <option value="">Any</option>
+              <option value="1">1 BHK</option>
+              <option value="2">2 BHK</option>
+              <option value="3">3 BHK</option>
+              <option value="4">4+ BHK</option>
+            </select>
+          </div>
+        )}
+
+        {showRadius && (
+          <div className="lg:col-span-1 space-y-1.5">
+            <label className="text-[11px] font-bold text-surface-500 uppercase tracking-wider">
+              Radius
+            </label>
+            <select
+              aria-label="Filter by search radius"
+              className="flex h-10 w-full rounded-xl border border-surface-200 bg-surface-50/70 px-2.5 py-2 text-sm text-surface-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 dark:border-surface-800 dark:bg-surface-950 dark:text-white"
+              value={radius}
+              onChange={(e) => setRadius(e.target.value)}
+            >
+              <option value="">Any</option>
+              <option value="5">5 km</option>
+              <option value="10">10 km</option>
+              <option value="25">25 km</option>
+              <option value="50">50 km</option>
+            </select>
+          </div>
+        )}
+
+        <div className="sm:col-span-2 lg:col-span-2 flex gap-2">
+          <Button
+            type="button"
+            variant="outline"
+            onClick={handleClear}
+            className="h-10 rounded-xl px-3 border-surface-200 dark:border-surface-700"
+            title="Reset filters"
           >
-            <option value="">Any</option>
-            <option value="1">1 BHK</option>
-            <option value="2">2 BHK</option>
-            <option value="3">3 BHK</option>
-            <option value="4">4+ BHK</option>
-          </select>
-        </div>
-
-        <div className="w-full md:w-1/6 space-y-1">
-          <label className="text-xs font-semibold text-zinc-500 uppercase">Search Radius</label>
-          <select 
-            className="flex h-10 w-full rounded-md border border-zinc-200 bg-white px-3 py-2 text-sm ring-offset-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-950 dark:border-zinc-800 dark:bg-zinc-950"
-            value={radius}
-            onChange={(e) => setRadius(e.target.value)}
+            <RotateCcw className="h-4 w-4" />
+            <span className="sr-only sm:not-sr-only sm:ml-1.5">Clear</span>
+          </Button>
+          <Button
+            type="submit"
+            className="flex-1 h-10 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold shadow-sm"
           >
-            <option value="">Anywhere</option>
-            <option value="5">Within 5 km</option>
-            <option value="10">Within 10 km</option>
-            <option value="25">Within 25 km</option>
-            <option value="50">Within 50 km</option>
-          </select>
-        </div>
-
-        <div className="w-full md:w-auto flex gap-2">
-          <Button type="button" variant="outline" onClick={handleClear} className="flex-1 md:flex-none">
-            Clear
-          </Button>
-          <Button type="submit" className="flex-1 md:flex-none bg-brand-500 hover:bg-brand-600 text-white">
-            <SlidersHorizontal className="mr-2 h-4 w-4" />
-            {isLocating ? 'Locating...' : 'Filter'}
+            {isLocating ? 'Locating...' : 'Apply'}
           </Button>
         </div>
-
       </form>
-    </div>
+    </ArchitecturalPanel>
   )
 }

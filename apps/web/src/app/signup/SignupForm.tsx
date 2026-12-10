@@ -20,14 +20,14 @@ export function SignupForm() {
       <form action={signup} className="space-y-4">
         <div className="space-y-2">
           <Label htmlFor="email">Email</Label>
-          <Input id="email" name="email" type="email" placeholder="you@example.com" required className="bg-white dark:bg-zinc-900" />
+          <Input id="email" name="email" type="email" placeholder="you@example.com" required className="h-11 rounded-xl bg-white dark:bg-surface-950" />
         </div>
         <div className="space-y-2">
           <Label htmlFor="password">Password</Label>
-          <Input id="password" name="password" type="password" required className="bg-white dark:bg-zinc-900" />
-          <p className="text-xs text-zinc-500">Must be at least 6 characters</p>
+          <Input id="password" name="password" type="password" required className="h-11 rounded-xl bg-white dark:bg-surface-950" />
+          <p className="text-xs text-surface-500">Must be at least 6 characters</p>
         </div>
-        <Button type="submit" className="w-full bg-zinc-900 hover:bg-zinc-800 text-white dark:bg-white dark:text-zinc-900 dark:hover:bg-zinc-200">
+        <Button type="submit" className="w-full h-11 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold">
           Create Account
         </Button>
         <p className="text-center text-xs text-zinc-500 mt-4">

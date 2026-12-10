@@ -1,16 +1,19 @@
 import { createClient } from '@/utils/supabase/server'
 import { redirect } from 'next/navigation'
+import { UserCheck } from 'lucide-react'
 import { OnboardingForm } from './OnboardingForm'
+import { AuthArchitecturalShell } from '@/components/auth/AuthArchitecturalShell'
 
 export default async function OnboardingPage() {
   const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
+  const {
+    data: { user },
+  } = await supabase.auth.getUser()
 
   if (!user) {
     redirect('/login')
   }
 
-  // Check if already onboarded (has phone number and address)
   const { data: profile } = await supabase
     .from('profiles')
     .select('phone_number, address, full_name')
@@ -21,22 +24,18 @@ export default async function OnboardingPage() {
     redirect('/dashboard/profile')
   }
 
-  // Determine if the user signed in with an OAuth provider and needs a password
   const providers = user.app_metadata?.providers || []
   const needsPassword = providers.includes('google') && !providers.includes('email')
 
   return (
-    <div className="flex flex-col items-center py-12 px-4 sm:px-6">
-      <div className="w-full max-w-xl space-y-8 rounded-xl bg-white p-4 shadow-xl border border-zinc-100 dark:bg-zinc-950 dark:border-zinc-800">
-        <div className="text-center">
-          <h2 className="text-2xl font-bold tracking-tight text-zinc-900 dark:text-white">Complete Your Profile</h2>
-          <p className="mt-2 text-sm text-zinc-500 dark:text-zinc-400">
-            Tell us a bit more about yourself to get started.
-          </p>
-        </div>
-        
-        <OnboardingForm initialName={profile?.full_name || ''} needsPassword={needsPassword} />
-      </div>
-    </div>
+    <AuthArchitecturalShell
+      eyebrow="Account Setup"
+      title="Complete Your Profile"
+      description="Tell us a bit more about yourself to personalize your Nestara experience."
+      icon={<UserCheck className="h-6 w-6" />}
+      maxWidthClass="max-w-xl"
+    >
+      <OnboardingForm initialName={profile?.full_name || ''} needsPassword={needsPassword} />
+    </AuthArchitecturalShell>
   )
 }

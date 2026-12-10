@@ -5,11 +5,15 @@ import { useRouter } from 'next/navigation'
 import { submitProperty } from './actions'
 // import dynamically instead
 import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card'
+import { CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { LocationPicker } from '@/components/properties/LocationPicker'
 import { formatIndianCurrencyShort } from '@/lib/formatPrice'
+import {
+  ArchitecturalPanel,
+  ArchitecturalSectionHeader,
+} from '@/components/design-system/ArchitecturalSurface'
 
 const STEPS = [
   'Property Information',
@@ -118,34 +122,37 @@ export default function ListPropertyPage() {
   }
 
   return (
-    <div className="container mx-auto max-w-3xl py-12 px-4">
-      <div className="mb-8">
-        <h1 className="text-2xl font-bold text-zinc-900 dark:text-white">List Your Property</h1>
-        <p className="text-zinc-500 mt-2">Complete the steps below to list your property and request verification.</p>
-      </div>
+    <div className="min-h-screen bg-surface-50 dark:bg-surface-950 py-10 px-4">
+      <div className="container mx-auto max-w-3xl">
+        <ArchitecturalSectionHeader
+          eyebrow="Property Management"
+          title="List Your Property"
+          description="Complete the 5 steps below to publish your property and request Nestara verification."
+          className="mb-8"
+        />
 
-      {/* Progress Bar */}
-      <div className="mb-8 relative">
-        <div className="overflow-hidden h-2 mb-4 text-xs flex rounded bg-zinc-200 dark:bg-zinc-800">
-          <div 
-            style={{ width: `${((currentStep + 1) / STEPS.length) * 100}%` }} 
-            className="shadow-none flex flex-col text-center whitespace-nowrap text-white justify-center bg-amber-500 transition-all duration-500"
-          ></div>
+        {/* Progress Bar */}
+        <div className="mb-8 relative">
+          <div className="overflow-hidden h-2 mb-4 text-xs flex rounded-full bg-surface-200 dark:bg-surface-800">
+            <div
+              style={{ width: `${((currentStep + 1) / STEPS.length) * 100}%` }}
+              className="shadow-none flex flex-col text-center whitespace-nowrap text-white justify-center bg-brand-500 transition-all duration-500"
+            />
+          </div>
+          <div className="flex flex-wrap justify-between gap-2 text-xs font-semibold text-surface-500">
+            {STEPS.map((step, index) => (
+              <span key={step} className={index <= currentStep ? 'text-brand-600 dark:text-brand-400 font-bold' : ''}>
+                {index + 1}. {step}
+              </span>
+            ))}
+          </div>
         </div>
-        <div className="flex justify-between text-xs font-medium text-zinc-500">
-          {STEPS.map((step, index) => (
-            <span key={step} className={index <= currentStep ? "text-amber-600 dark:text-amber-500" : ""}>
-              {index + 1}. {step}
-            </span>
-          ))}
-        </div>
-      </div>
 
-      <Card className="border-zinc-200 dark:border-zinc-800">
-        <CardHeader>
-          <CardTitle>{STEPS[currentStep]}</CardTitle>
-          <CardDescription>Please provide accurate details to ensure a smooth verification process.</CardDescription>
-        </CardHeader>
+        <ArchitecturalPanel elevation="2" className="overflow-hidden">
+          <CardHeader className="border-b border-surface-100 dark:border-surface-800 pb-5">
+            <CardTitle className="text-xl font-extrabold">{STEPS[currentStep]}</CardTitle>
+            <CardDescription>Please provide accurate details to ensure a smooth verification process.</CardDescription>
+          </CardHeader>
         
         <form onSubmit={(e) => {
           e.preventDefault()
@@ -272,7 +279,7 @@ export default function ListPropertyPage() {
             <div className={currentStep === 3 ? "block space-y-4" : "hidden"}>
               <div className="bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900 rounded-lg p-4 mb-4">
                 <h4 className="text-sm font-bold text-amber-800 dark:text-amber-500 mb-1">Nestara Verification</h4>
-                <p className="text-xs text-amber-700 dark:text-amber-600">Uploading documents allows us to verify your property and award the "NESTARA VERIFIED" badge, increasing buyer trust by 80%.</p>
+                <p className="text-xs text-amber-700 dark:text-amber-600">Uploading documents allows us to verify your property and award the &ldquo;NESTARA VERIFIED&rdquo; badge, increasing buyer trust by 80%.</p>
               </div>
               <div className="space-y-2">
                 <Label>Sale Deed / Title Document</Label>
@@ -307,17 +314,18 @@ export default function ListPropertyPage() {
             </Button>
             
             {currentStep < STEPS.length - 1 ? (
-              <Button type="submit" className="bg-amber-500 hover:bg-amber-600 text-white">
+              <Button type="submit" className="bg-brand-600 hover:bg-brand-700 text-white rounded-xl font-bold px-6">
                 Next Step
               </Button>
             ) : (
-              <Button type="submit" disabled={isSubmitting || isCompressing} className="bg-zinc-900 hover:bg-zinc-800 text-white dark:bg-zinc-100 dark:hover:bg-zinc-200 dark:text-zinc-900">
+              <Button type="submit" disabled={isSubmitting || isCompressing} className="bg-brand-600 hover:bg-brand-700 text-white rounded-xl font-bold px-6">
                 {isCompressing ? 'Compressing Image...' : isSubmitting ? 'Submitting...' : 'Submit & Request Verification'}
               </Button>
             )}
           </CardFooter>
         </form>
-      </Card>
+        </ArchitecturalPanel>
+      </div>
     </div>
   )
 }

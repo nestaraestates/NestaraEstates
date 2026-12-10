@@ -1,29 +1,32 @@
-;
 import { createClient } from '@/utils/supabase/server'
 import { redirect } from 'next/navigation'
 import { revalidatePath } from 'next/cache'
 import { BellRing, CheckCircle2, MessageSquare, ArrowRight, Trash2 } from 'lucide-react'
 import Link from 'next/link'
+import {
+  ArchitecturalPanel,
+  ArchitecturalSectionHeader,
+} from '@/components/design-system/ArchitecturalSurface'
 
 export const dynamic = 'force-dynamic'
 
 export default async function NotificationsPage() {
   const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
+  const {
+    data: { user },
+  } = await supabase.auth.getUser()
 
   if (!user) {
     redirect('/login')
   }
 
-  // Fetch notifications
   const { data: notifications } = await supabase
     .from('notifications')
     .select('*')
     .eq('user_id', user.id)
     .order('created_at', { ascending: false })
 
-  // Mark all unread as read immediately
-  if (notifications && notifications.some(n => !n.is_read)) {
+  if (notifications && notifications.some((n) => !n.is_read)) {
     await supabase
       .from('notifications')
       .update({ is_read: true })
@@ -34,86 +37,128 @@ export default async function NotificationsPage() {
   const clearAll = async () => {
     'use server'
     const supabase = await createClient()
-    const { data: { user } } = await supabase.auth.getUser()
+    const {
+      data: { user },
+    } = await supabase.auth.getUser()
     if (user) {
       const { error } = await supabase.from('notifications').delete().eq('user_id', user.id)
-      if (error) console.error("Error clearing notifications:", error)
+      if (error) console.error('Error clearing notifications:', error)
       revalidatePath('/notifications')
     }
   }
 
   return (
-    <div className="container mx-auto px-4 py-8 max-w-3xl">
-      <div className="flex items-center justify-between mb-8">
-        <div className="flex items-center gap-3">
-          <div className="bg-zinc-100 text-zinc-600 p-3 rounded-xl">
-            <BellRing className="h-8 w-8" />
+    <div className="min-h-screen bg-surface-50 dark:bg-surface-950">
+      <div className="border-b border-surface-200/80 dark:border-surface-800/80 bg-white/80 dark:bg-surface-900/50 backdrop-blur-sm">
+        <div className="container mx-auto px-4 py-8 max-w-3xl flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="flex items-center gap-3.5">
+            <div className="bg-brand-100 dark:bg-brand-950/60 text-brand-600 dark:text-brand-400 p-3.5 rounded-2xl arch-elevation-1">
+              <BellRing className="h-7 w-7" />
+            </div>
+            <ArchitecturalSectionHeader
+              eyebrow="Activity Feed"
+              title="Notifications"
+              description="Updates, verification alerts, and account activity"
+            />
           </div>
-          <div>
-            <h1 className="text-2xl font-black text-zinc-900 tracking-tight">Notifications</h1>
-            <p className="text-zinc-500 font-medium">Updates, alerts, and account activity</p>
-          </div>
-        </div>
 
-        {notifications && notifications.length > 0 && (
-          <form action={clearAll}>
-            <button 
-              type="submit" 
-              className="flex items-center gap-2 px-4 py-2 text-sm font-bold text-red-600 bg-red-50 rounded-xl hover:bg-red-100 transition-colors shadow-sm"
-            >
-              <Trash2 className="h-4 w-4" />
-              Clear All
-            </button>
-          </form>
-        )}
+          {notifications && notifications.length > 0 && (
+            <form action={clearAll}>
+              <button
+                type="submit"
+                className="flex items-center gap-2 px-4 py-2 text-sm font-bold text-red-600 bg-red-50 dark:bg-red-950/30 dark:text-red-400 rounded-xl hover:bg-red-100 transition-colors shadow-sm"
+              >
+                <Trash2 className="h-4 w-4" />
+                Clear All
+              </button>
+            </form>
+          )}
+        </div>
       </div>
 
-      <div className="bg-white border border-zinc-200 rounded-xl p-4 shadow-sm min-h-[400px]">
-        {(!notifications || notifications.length === 0) ? (
-          <div className="flex flex-col items-center justify-center text-center h-[350px]">
-            <div className="bg-zinc-50 rounded-full p-4 mb-4">
-              <BellRing className="h-12 w-12 text-zinc-300" />
-            </div>
-            <h2 className="text-xl font-bold text-zinc-900 mb-2">You're all caught up!</h2>
-            <p className="text-zinc-500">There are no new notifications for your account.</p>
-          </div>
-        ) : (
-          <div className="space-y-3">
-            {notifications.map((notif: any) => (
-              <div 
-                key={notif.id} 
-                className={`p-5 rounded-xl border transition-colors ${notif.is_read ? 'bg-white border-zinc-200' : 'bg-amber-50/50 border-amber-200 shadow-sm'}`}
-              >
-                <div className="flex items-start gap-4">
-                  <div className={`p-2 rounded-full mt-1 ${notif.title.includes('Message') ? 'bg-amber-100 text-amber-600' : 'bg-emerald-100 text-emerald-600'}`}>
-                    {notif.title.includes('Message') ? <MessageSquare className="h-5 w-5" /> : <CheckCircle2 className="h-5 w-5" />}
-                  </div>
-                  <div className="flex-1">
-                    <div className="flex justify-between items-start mb-1">
-                      <h3 className={`text-base font-bold ${notif.is_read ? 'text-zinc-900' : 'text-amber-900'}`}>
-                        {notif.title}
-                      </h3>
-                      <span className="text-xs font-medium text-zinc-400">
-                        {new Date(notif.created_at).toLocaleString('en-US', {
-                          month: 'short', day: 'numeric',
-                          hour: 'numeric', minute: '2-digit'
-                        })}
-                      </span>
-                    </div>
-                    <p className={`text-sm mb-3 ${notif.is_read ? 'text-zinc-600' : 'text-zinc-800'}`}>
-                      {notif.content}
-                    </p>
-                    {notif.link && (
-                      <Link href={notif.link} className="inline-flex items-center gap-1 text-sm font-bold text-amber-600 hover:text-amber-700">
-                        View Details <ArrowRight className="h-3 w-3" />
-                      </Link>
-                    )}
-                  </div>
-                </div>
+      <div className="container mx-auto px-4 py-8 max-w-3xl">
+        <ArchitecturalPanel elevation="2" className="p-5 min-h-[400px]">
+          {!notifications || notifications.length === 0 ? (
+            <div className="flex flex-col items-center justify-center text-center h-[350px]">
+              <div className="bg-surface-100 dark:bg-surface-800 rounded-2xl p-4 mb-4">
+                <BellRing className="h-12 w-12 text-surface-300" />
               </div>
-            ))}
-          </div>
-        )}
+              <h2 className="text-xl font-bold text-surface-900 dark:text-white mb-2">
+                You&apos;re all caught up!
+              </h2>
+              <p className="text-surface-500">There are no new notifications for your account.</p>
+            </div>
+          ) : (
+            <div className="space-y-3">
+              {notifications.map((notif: {
+                id: string
+                is_read: boolean
+                title: string
+                content: string
+                link: string | null
+                created_at: string
+              }) => (
+                <ArchitecturalPanel
+                  key={notif.id}
+                  elevation="1"
+                  className={`p-5 ${
+                    notif.is_read
+                      ? ''
+                      : 'bg-amber-50/50 dark:bg-amber-950/20 border-amber-200 dark:border-amber-900'
+                  }`}
+                >
+                  <div className="flex items-start gap-4">
+                    <div
+                      className={`p-2.5 rounded-xl mt-0.5 ${
+                        notif.title.includes('Message')
+                          ? 'bg-amber-100 text-amber-600 dark:bg-amber-950/50 dark:text-amber-400'
+                          : 'bg-emerald-100 text-emerald-600 dark:bg-emerald-950/50 dark:text-emerald-400'
+                      }`}
+                    >
+                      {notif.title.includes('Message') ? (
+                        <MessageSquare className="h-5 w-5" />
+                      ) : (
+                        <CheckCircle2 className="h-5 w-5" />
+                      )}
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <div className="flex justify-between items-start gap-2 mb-1">
+                        <h3
+                          className={`text-base font-bold ${
+                            notif.is_read
+                              ? 'text-surface-900 dark:text-white'
+                              : 'text-amber-900 dark:text-amber-300'
+                          }`}
+                        >
+                          {notif.title}
+                        </h3>
+                        <span className="text-xs font-medium text-surface-400 shrink-0 tabular-nums">
+                          {new Date(notif.created_at).toLocaleString('en-US', {
+                            month: 'short',
+                            day: 'numeric',
+                            hour: 'numeric',
+                            minute: '2-digit',
+                          })}
+                        </span>
+                      </div>
+                      <p className="text-sm text-surface-600 dark:text-surface-400 mb-3">
+                        {notif.content}
+                      </p>
+                      {notif.link && (
+                        <Link
+                          href={notif.link}
+                          className="inline-flex items-center gap-1 text-sm font-bold text-brand-600 dark:text-brand-400 hover:underline"
+                        >
+                          View Details <ArrowRight className="h-3.5 w-3.5" />
+                        </Link>
+                      )}
+                    </div>
+                  </div>
+                </ArchitecturalPanel>
+              ))}
+            </div>
+          )}
+        </ArchitecturalPanel>
       </div>
     </div>
   )

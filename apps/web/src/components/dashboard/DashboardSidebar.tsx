@@ -3,6 +3,7 @@
 import { User, Heart, Building, MessageSquare, Inbox } from 'lucide-react'
 import Link from 'next/link'
 import { usePathname, useSearchParams } from 'next/navigation'
+import { ArchitecturalPanel } from '@/components/design-system/ArchitecturalSurface'
 
 export function DashboardSidebar() {
   const pathname = usePathname()
@@ -16,44 +17,67 @@ export function DashboardSidebar() {
     return pathname === path && !tab
   }
 
+  const navItemClass = (active: boolean) =>
+    `flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-semibold arch-transition ${
+      active
+        ? 'bg-brand-50 text-brand-700 arch-elevation-1 border border-brand-200 dark:bg-brand-950/60 dark:text-brand-300 dark:border-brand-800'
+        : 'text-surface-600 dark:text-surface-400 hover:bg-surface-100/80 dark:hover:bg-surface-800/60 hover:text-surface-900 dark:hover:text-white'
+    }`
+
   return (
     <aside className="w-full md:w-72 flex-shrink-0">
-      <div className="mb-6 px-4">
-        <h2 className="text-2xl font-black text-zinc-900 tracking-tight">My Account</h2>
-        <p className="text-zinc-500 text-sm mt-1">Manage your properties and profile</p>
-      </div>
-      <nav className="flex flex-col gap-2">
-        <div className="text-xs font-bold text-zinc-400 uppercase tracking-wider px-4 mt-4 mb-1">Buying & Renting</div>
-        
-        <Link href="/dashboard/buyer?tab=saved" className={`flex items-center gap-3 rounded-xl px-4 py-3 font-medium transition-all ${isActive('/dashboard/buyer', 'saved') ? 'bg-amber-50 text-amber-700 shadow-sm border border-amber-100' : 'text-zinc-600 hover:bg-zinc-50 hover:text-zinc-900'}`}>
-          <Heart className={`h-5 w-5 ${isActive('/dashboard/buyer', 'saved') ? 'text-amber-600' : 'text-zinc-400'}`} /> 
-          Saved Properties
-        </Link>
-        
-        <Link href="/dashboard/buyer?tab=enquiries" className={`flex items-center gap-3 rounded-xl px-4 py-3 font-medium transition-all ${isActive('/dashboard/buyer', 'enquiries') ? 'bg-amber-50 text-amber-700 shadow-sm border border-amber-100' : 'text-zinc-600 hover:bg-zinc-50 hover:text-zinc-900'}`}>
-          <MessageSquare className={`h-5 w-5 ${isActive('/dashboard/buyer', 'enquiries') ? 'text-amber-600' : 'text-zinc-400'}`} /> 
-          My Enquiries
-        </Link>
-        
-        <Link href="/dashboard/service-requests" className={`flex items-center gap-3 rounded-xl px-4 py-3 font-medium transition-all ${isActive('/dashboard/service-requests') ? 'bg-amber-50 text-amber-700 shadow-sm border border-amber-100' : 'text-zinc-600 hover:bg-zinc-50 hover:text-zinc-900'}`}>
-          <Inbox className={`h-5 w-5 ${isActive('/dashboard/service-requests') ? 'text-amber-600' : 'text-zinc-400'}`} /> 
-          Service Requests
-        </Link>
+      <ArchitecturalPanel elevation="1" className="p-5 sticky top-24">
+        <div className="mb-5 pb-4 border-b border-surface-100 dark:border-surface-800">
+          <span className="text-[11px] font-bold uppercase tracking-wider text-brand-600 dark:text-brand-400">
+            Workspace
+          </span>
+          <h2 className="text-2xl font-black text-surface-900 dark:text-white tracking-tight mt-0.5">
+            My Account
+          </h2>
+          <p className="text-surface-500 dark:text-surface-400 text-xs mt-1">
+            Manage properties, enquiries, and profile settings
+          </p>
+        </div>
 
-        <div className="text-xs font-bold text-zinc-400 uppercase tracking-wider px-4 mt-6 mb-1">Selling & Leasing</div>
-        
-        <Link href="/dashboard/seller?tab=listings" className={`flex items-center gap-3 rounded-xl px-4 py-3 font-medium transition-all ${isActive('/dashboard/seller', 'listings') ? 'bg-amber-50 text-amber-700 shadow-sm border border-amber-100' : 'text-zinc-600 hover:bg-zinc-50 hover:text-zinc-900'}`}>
-          <Building className={`h-5 w-5 ${isActive('/dashboard/seller', 'listings') ? 'text-amber-600' : 'text-zinc-400'}`} /> 
-          My Listings
-        </Link>
+        <nav className="flex flex-col gap-1.5">
+          <div className="text-[11px] font-bold text-surface-400 uppercase tracking-wider px-3 mt-1 mb-1">
+            Buying &amp; Renting
+          </div>
 
-        <div className="text-xs font-bold text-zinc-400 uppercase tracking-wider px-4 mt-6 mb-1">Account</div>
+          <Link href="/dashboard/buyer?tab=saved" className={navItemClass(isActive('/dashboard/buyer', 'saved'))}>
+            <Heart className={`h-4 w-4 ${isActive('/dashboard/buyer', 'saved') ? 'text-brand-600 dark:text-brand-400' : 'text-surface-400'}`} />
+            Saved Properties
+          </Link>
 
-        <Link href="/dashboard/profile" className={`flex items-center gap-3 rounded-xl px-4 py-3 font-medium transition-all ${isActive('/dashboard/profile') ? 'bg-zinc-900 text-white shadow-sm border border-zinc-800' : 'text-zinc-600 hover:bg-zinc-50 hover:text-zinc-900'}`}>
-          <User className={`h-5 w-5 ${isActive('/dashboard/profile') ? 'text-zinc-300' : 'text-zinc-400'}`} /> 
-          Profile Settings
-        </Link>
-      </nav>
+          <Link href="/dashboard/buyer?tab=enquiries" className={navItemClass(isActive('/dashboard/buyer', 'enquiries'))}>
+            <MessageSquare className={`h-4 w-4 ${isActive('/dashboard/buyer', 'enquiries') ? 'text-brand-600 dark:text-brand-400' : 'text-surface-400'}`} />
+            My Enquiries
+          </Link>
+
+          <Link href="/dashboard/service-requests" className={navItemClass(isActive('/dashboard/service-requests'))}>
+            <Inbox className={`h-4 w-4 ${isActive('/dashboard/service-requests') ? 'text-brand-600 dark:text-brand-400' : 'text-surface-400'}`} />
+            Service Requests
+          </Link>
+
+          <div className="text-[11px] font-bold text-surface-400 uppercase tracking-wider px-3 mt-5 mb-1">
+            Selling &amp; Leasing
+          </div>
+
+          <Link href="/dashboard/seller?tab=listings" className={navItemClass(isActive('/dashboard/seller', 'listings'))}>
+            <Building className={`h-4 w-4 ${isActive('/dashboard/seller', 'listings') ? 'text-brand-600 dark:text-brand-400' : 'text-surface-400'}`} />
+            My Listings
+          </Link>
+
+          <div className="text-[11px] font-bold text-surface-400 uppercase tracking-wider px-3 mt-5 mb-1">
+            Account &amp; Settings
+          </div>
+
+          <Link href="/dashboard/profile" className={navItemClass(isActive('/dashboard/profile'))}>
+            <User className={`h-4 w-4 ${isActive('/dashboard/profile') ? 'text-brand-600 dark:text-brand-400' : 'text-surface-400'}`} />
+            Profile &amp; Settings
+          </Link>
+        </nav>
+      </ArchitecturalPanel>
     </aside>
   )
 }

@@ -3,6 +3,7 @@ import { redirect } from 'next/navigation'
 import { DualChatBoard } from '@/components/admin/DualChatBoard'
 import Link from 'next/link'
 import { ChevronLeft } from 'lucide-react'
+import { ArchitecturalPanel } from '@/components/design-system/ArchitecturalSurface'
 
 export const dynamic = 'force-dynamic'
 
@@ -46,20 +47,20 @@ export default async function CrmChatPage({ params }: { params: Promise<{ id: st
   const messages = messagesRes.data || []
 
   return (
-    <div className="flex flex-col h-[calc(100dvh-100px)] w-full max-w-4xl mx-auto bg-white border border-zinc-200 rounded-2xl shadow-sm overflow-hidden">
+    <ArchitecturalPanel elevation="2" className="flex flex-col h-[calc(100dvh-100px)] w-full max-w-4xl mx-auto overflow-hidden">
       <div className="flex items-center gap-4 p-4 border-b border-zinc-200 bg-white shrink-0">
-        <Link href="/messages" className="p-2 hover:bg-zinc-100 rounded-full transition-colors group">
+        <Link href="/messages" className="p-2 hover:bg-zinc-100 rounded-xl transition-colors group">
           <ChevronLeft className="h-5 w-5 text-zinc-500 group-hover:text-zinc-900" />
         </Link>
         <div>
-          <h1 className="font-bold text-zinc-900 text-lg leading-tight">{enquiry.name}</h1>
-          <p className="text-xs text-blue-600 font-bold uppercase tracking-wider mt-1">Property: {enquiry.properties?.title}</p>
+          <h1 className="font-bold text-zinc-950 text-lg leading-tight">{enquiry.name}</h1>
+          <p className="text-xs text-emerald-700 font-bold uppercase tracking-wider mt-1">Property: {enquiry.properties?.title}</p>
         </div>
       </div>
       
       <div className="flex-1 overflow-hidden relative">
         <DualChatBoard enquiry={enquiry} initialMessages={messages} adminId={user.id} />
       </div>
-    </div>
+    </ArchitecturalPanel>
   )
 }

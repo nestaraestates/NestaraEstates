@@ -1,7 +1,8 @@
 import { createClient } from '@/utils/supabase/server'
 import Link from 'next/link'
-import { Users, Eye, Search } from 'lucide-react'
+import { Eye } from 'lucide-react'
 import { AdvancedSearchControls } from '@/components/AdvancedSearchControls'
+import { ArchitecturalPageHeader, ArchitecturalPanel } from '@/components/design-system/ArchitecturalSurface'
 
 
 const isUUID = (str: string) => /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(str)
@@ -53,34 +54,32 @@ export default async function BuyerHubPage({
   const { data: leads } = await query
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-        <div>
-          <h1 className="text-2xl font-black text-zinc-900 tracking-tight flex items-center gap-2">
-            <Users className="h-6 w-6 text-blue-600" /> Buyer Hub
-          </h1>
-          <p className="text-zinc-500 text-sm mt-1">Manage all buyer enquiries and leads across all properties.</p>
-        </div>
-        
-        <AdvancedSearchControls 
-          placeholder="Search leads..." 
-          filters={[
-            { key: 'status', label: 'All Statuses', options: [
-              { label: 'New / Pending', value: 'PENDING' },
-              { label: 'Contacted', value: 'CONTACTED' },
-              { label: 'Closed', value: 'CLOSED' }
+    <div className="space-y-6 pb-8">
+      <ArchitecturalPageHeader
+        eyebrow="Lead Pipeline"
+        title="Buyer Hub"
+        description="Manage all buyer enquiries and active consultation threads across all properties."
+        actions={
+          <AdvancedSearchControls
+            placeholder="Search leads..."
+            filters={[
+              { key: 'status', label: 'All Statuses', options: [
+                { label: 'New / Pending', value: 'PENDING' },
+                { label: 'Contacted', value: 'CONTACTED' },
+                { label: 'Closed', value: 'CLOSED' }
+              ]}
             ]}
-          ]} 
-        />
-      </div>
+          />
+        }
+      />
 
-      <div className="bg-white border border-zinc-200 rounded-2xl overflow-hidden shadow-sm">
-        <div className="p-4 border-b border-zinc-100 flex items-center justify-between">
-          <h2 className="font-bold text-zinc-900">All Active Leads</h2>
+      <ArchitecturalPanel elevation="2" className="overflow-hidden">
+        <div className="p-4 border-b border-zinc-100 bg-zinc-50/70 flex items-center justify-between">
+          <h2 className="font-bold text-zinc-950">All Active Leads</h2>
         </div>
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm whitespace-nowrap">
-            <thead className="bg-zinc-50 text-zinc-500 border-b border-zinc-200">
+            <thead className="bg-zinc-50 text-zinc-500 border-b border-zinc-200 text-[10px] uppercase tracking-wider font-bold">
               <tr>
                 <th className="px-4 py-3 font-semibold">Lead Contact</th>
                 <th className="px-4 py-3 font-semibold">Property Interest</th>
@@ -92,15 +91,17 @@ export default async function BuyerHubPage({
             <tbody className="divide-y divide-zinc-100">
               {leads?.length === 0 ? (
                 <tr><td colSpan={5} className="p-8 text-center text-zinc-500">No leads found.</td></tr>
-              ) : leads?.map((lead: any) => (
-                <tr key={lead.id} className="hover:bg-zinc-50 transition-colors">
+              ) : leads?.map((lead) => {
+                const prop = Array.isArray(lead.properties) ? lead.properties[0] : (lead.properties as { title?: string; purpose?: string } | null)
+                return (
+                <tr key={lead.id} className="hover:bg-emerald-50/35 transition-colors">
                   <td className="px-4 py-3">
                     <div className="font-bold text-zinc-900">{lead.name}</div>
                     <div className="text-xs text-zinc-500">{lead.phone || lead.email}</div>
                   </td>
                   <td className="px-4 py-3">
-                    <div className="font-medium text-zinc-900 truncate max-w-[200px]">{lead.properties?.title || 'Unknown Property'}</div>
-                    <div className="text-[10px] font-bold text-blue-600 tracking-wider">{lead.properties?.purpose}</div>
+                    <div className="font-medium text-zinc-900 truncate max-w-[200px]">{prop?.title || 'Unknown Property'}</div>
+                    <div className="text-[10px] font-bold text-emerald-700 tracking-wider">{prop?.purpose}</div>
                   </td>
                   <td className="px-4 py-3 text-zinc-500 text-xs font-medium">
                     {new Date(lead.created_at).toLocaleDateString()}
@@ -112,16 +113,17 @@ export default async function BuyerHubPage({
                     }
                   </td>
                   <td className="px-4 py-3 text-right">
-                    <Link href={`/properties/${lead.property_id}?tab=buyers&lead=${lead.id}`} className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-bold text-zinc-700 bg-white border border-zinc-200 rounded hover:bg-zinc-50">
+                    <Link href={`/properties/${lead.property_id}?tab=buyers&lead=${lead.id}`} className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-bold text-zinc-700 bg-white border border-zinc-200 rounded-lg hover:bg-zinc-50">
                       <Eye className="h-3 w-3" /> Manage Lead
                     </Link>
                   </td>
                 </tr>
-              ))}
+                )
+              })}
             </tbody>
           </table>
         </div>
-      </div>
+      </ArchitecturalPanel>
     </div>
   )
 }

@@ -1,7 +1,8 @@
 import { createClient } from '@/utils/supabase/server'
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { ArchitecturalPanel } from '@/components/design-system/ArchitecturalSurface'
+import { CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { ArrowLeft, User, Mail, Phone, Calendar, Shield, CheckCircle } from 'lucide-react'
 import { promoteToAdmin, demoteFromAdmin, updateUserStatus } from '../actions'
@@ -70,22 +71,22 @@ export default async function UserDetailsPage({
     .order('created_at', { ascending: false })
 
   return (
-    <div className="space-y-6">
-      <div className="flex items-center gap-4 mb-4">
+    <div className="space-y-6 pb-10">
+      <ArchitecturalPanel elevation="1" className="p-5 flex items-center gap-4">
         <Link href="/management">
-          <Button variant="outline" size="icon" className="h-8 w-8">
+          <Button variant="outline" size="icon" className="h-9 w-9 rounded-xl">
             <ArrowLeft className="h-4 w-4" />
           </Button>
         </Link>
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-zinc-900">{profile.full_name || 'Unknown User'}</h1>
-          <p className="text-zinc-500 font-mono text-sm">{profile.custom_id}</p>
+          <h1 className="text-2xl font-bold tracking-tight text-zinc-950">{profile.full_name || 'Unknown User'}</h1>
+          <p className="text-zinc-500 font-mono text-xs mt-0.5">{profile.custom_id}</p>
         </div>
-      </div>
+      </ArchitecturalPanel>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         <div className="md:col-span-2 space-y-6">
-          <Card>
+          <ArchitecturalPanel elevation="2">
             <CardHeader>
               <CardTitle>User Details</CardTitle>
               <CardDescription>Personal and contact information</CardDescription>
@@ -132,9 +133,9 @@ export default async function UserDetailsPage({
                 <span className="text-zinc-600">{hasPushSubscription ? 'Enabled' : 'Disabled'}</span>
               </div>
             </CardContent>
-          </Card>
+          </ArchitecturalPanel>
           
-          <Card>
+          <ArchitecturalPanel elevation="2">
             <CardHeader>
               <CardTitle>Activity Summary</CardTitle>
             </CardHeader>
@@ -150,9 +151,9 @@ export default async function UserDetailsPage({
                 </div>
               </div>
             </CardContent>
-          </Card>
+          </ArchitecturalPanel>
 
-          <Card>
+          <ArchitecturalPanel elevation="2">
             <CardHeader>
               <CardTitle>Listed Properties</CardTitle>
               <CardDescription>Properties owned by this user</CardDescription>
@@ -176,9 +177,9 @@ export default async function UserDetailsPage({
                 <div className="text-sm text-zinc-500 text-center py-4">No properties listed.</div>
               )}
             </CardContent>
-          </Card>
+          </ArchitecturalPanel>
 
-          <Card>
+          <ArchitecturalPanel elevation="2">
             <CardHeader>
               <CardTitle>Recent Enquiries</CardTitle>
               <CardDescription>Properties this user enquired about</CardDescription>
@@ -189,7 +190,7 @@ export default async function UserDetailsPage({
                   {recentEnquiries.map((enq) => (
                     <div key={enq.id} className="flex justify-between items-center border-b pb-2 last:border-0 last:pb-0">
                       <div>
-                        <div className="font-medium text-sm text-zinc-900">{(Array.isArray(enq.properties) ? (enq.properties[0] as any)?.title : (enq.properties as any)?.title) || 'Unknown Property'}</div>
+                        <div className="font-medium text-sm text-zinc-900">{(Array.isArray(enq.properties) ? (enq.properties[0] as { title?: string } | undefined)?.title : (enq.properties as { title?: string } | null)?.title) || 'Unknown Property'}</div>
                         <div className="text-xs text-zinc-500">{new Date(enq.created_at).toLocaleDateString()} • {enq.status}</div>
                       </div>
                       {enq.property_id && (
@@ -204,11 +205,11 @@ export default async function UserDetailsPage({
                 <div className="text-sm text-zinc-500 text-center py-4">No enquiries made.</div>
               )}
             </CardContent>
-          </Card>
+          </ArchitecturalPanel>
         </div>
 
         <div className="space-y-6">
-          <Card>
+          <ArchitecturalPanel elevation="2">
             <CardHeader>
               <CardTitle>Permissions & Access</CardTitle>
               <CardDescription>Manage user roles</CardDescription>
@@ -244,9 +245,9 @@ export default async function UserDetailsPage({
                 </div>
               )}
             </CardContent>
-          </Card>
+          </ArchitecturalPanel>
 
-          <Card className="border-red-100">
+          <ArchitecturalPanel elevation="2" className="border-red-200/80">
             <CardHeader>
               <CardTitle className="text-red-600">Danger Zone</CardTitle>
             </CardHeader>
@@ -290,7 +291,7 @@ export default async function UserDetailsPage({
                 <p className="text-xs text-zinc-500">Only Super Admins can suspend or ban users.</p>
               )}
             </CardContent>
-          </Card>
+          </ArchitecturalPanel>
         </div>
       </div>
     </div>

@@ -7,7 +7,7 @@ const nextConfig: NextConfig = {
     serverActions: {
       bodySizeLimit: '10mb',
     },
-    optimizePackageImports: ['lucide-react', 'leaflet', 'react-leaflet', '@supabase/supabase-js'],
+    optimizePackageImports: ['lucide-react', 'leaflet', 'react-leaflet', '@supabase/supabase-js', 'framer-motion', 'three'],
   },
   async headers() {
     return [

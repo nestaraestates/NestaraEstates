@@ -6,6 +6,7 @@ import Link from 'next/link'
 import { formatIndianCurrencyShort } from '@/lib/formatPrice'
 import { AdvancedSearchControls } from '@/components/AdvancedSearchControls'
 import { SubmitButton } from '@/components/admin/SubmitButton'
+import { ArchitecturalPageHeader, ArchitecturalPanel } from '@/components/design-system/ArchitecturalSurface'
 
 
 const isUUID = (str: string) => /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(str)
@@ -76,28 +77,28 @@ export default async function AdminPropertiesPage({
 
   return (
     <div className="h-full flex flex-col space-y-6">
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-        <div>
-          <h1 className="text-2xl md:text-3xl font-black text-zinc-900 tracking-tight">All Properties</h1>
-          <p className="text-zinc-500 font-medium text-sm mt-1">Manage all listings across the platform.</p>
-        </div>
-        
-        <AdvancedSearchControls 
-          placeholder="Search properties..." 
-          filters={[
-            { key: 'status', label: 'All Statuses', options: [
-              { label: 'Available', value: 'AVAILABLE' },
-              { label: 'Sold', value: 'SOLD' },
-              { label: 'Deleted', value: 'DELETED' }
+      <ArchitecturalPageHeader
+        eyebrow="Asset Directory"
+        title="All Properties"
+        description="Inspect listings, status lifecycle, and moderation records across the platform."
+        actions={
+          <AdvancedSearchControls
+            placeholder="Search properties..."
+            filters={[
+              { key: 'status', label: 'All Statuses', options: [
+                { label: 'Available', value: 'AVAILABLE' },
+                { label: 'Sold', value: 'SOLD' },
+                { label: 'Deleted', value: 'DELETED' }
+              ]}
             ]}
-          ]} 
-        />
-      </div>
+          />
+        }
+      />
 
-      <div className="bg-white border border-zinc-200 shadow-sm rounded-xl overflow-hidden flex-1 flex flex-col">
+      <ArchitecturalPanel elevation="2" className="overflow-hidden flex-1 flex flex-col">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm whitespace-nowrap">
-            <thead className="bg-zinc-50 border-b border-zinc-200 text-zinc-500 uppercase tracking-wider text-[10px] font-bold">
+            <thead className="bg-zinc-50/90 border-b border-zinc-200 text-zinc-500 uppercase tracking-wider text-[10px] font-bold">
               <tr>
                 <th className="px-6 py-4">Property</th>
                 <th className="px-6 py-4">Location</th>
@@ -110,9 +111,9 @@ export default async function AdminPropertiesPage({
             </thead>
             <tbody className="divide-y divide-zinc-100">
               {properties?.map(prop => (
-                <tr key={prop.id} className="hover:bg-blue-50/50 transition-colors">
+                <tr key={prop.id} className="hover:bg-emerald-50/40 transition-colors">
                   <td className="px-6 py-4">
-                    <Link href={`/properties/${prop.id}`} className="font-bold text-zinc-900 hover:text-blue-600 truncate block max-w-[200px]">
+                    <Link href={`/properties/${prop.id}`} className="font-bold text-zinc-900 hover:text-emerald-700 truncate block max-w-[200px]">
                       {prop.title}
                     </Link>
                     <div className="text-[10px] text-zinc-400 font-medium mt-1">
@@ -125,12 +126,12 @@ export default async function AdminPropertiesPage({
                       {prop.city}
                     </div>
                   </td>
-                  <td className="px-6 py-4 font-bold text-zinc-900">
+                  <td className="px-6 py-4 font-bold text-zinc-900 tabular-nums">
                     {formatIndianCurrencyShort(prop.price)}
                   </td>
                   <td className="px-6 py-4">
-                    <div className="font-semibold text-zinc-700">{(prop.profiles as any)?.full_name || 'Unknown'}</div>
-                    <div className="text-[10px] text-zinc-500">{(prop.profiles as any)?.email}</div>
+                    <div className="font-semibold text-zinc-700">{(prop.profiles as { full_name?: string; email?: string } | null)?.full_name || 'Unknown'}</div>
+                    <div className="text-[10px] text-zinc-500">{(prop.profiles as { full_name?: string; email?: string } | null)?.email}</div>
                   </td>
                   <td className="px-6 py-4">
                     <span className={`inline-flex items-center px-2 py-1 rounded-md text-[10px] font-bold uppercase ${
@@ -152,7 +153,7 @@ export default async function AdminPropertiesPage({
                   <td className="px-6 py-4 text-right">
                     <div className="flex items-center justify-end gap-2">
                       <Link href={`/edit-property/${prop.id}`}>
-                        <button className="h-8 w-8 rounded bg-zinc-50 text-zinc-500 hover:text-blue-600 hover:bg-blue-50 border border-zinc-200 flex items-center justify-center transition-colors" title="Edit">
+                        <button className="h-8 w-8 rounded-lg bg-zinc-50 text-zinc-500 hover:text-emerald-700 hover:bg-emerald-50 border border-zinc-200 flex items-center justify-center transition-colors" title="Edit">
                           <Edit className="h-4 w-4" />
                         </button>
                       </Link>
@@ -161,7 +162,7 @@ export default async function AdminPropertiesPage({
                         const { hardDeleteProperty } = await import('@/app/actions')
                         await hardDeleteProperty(prop.id)
                       }}>
-                        <SubmitButton className="h-8 w-8 rounded bg-zinc-50 text-zinc-500 hover:text-red-600 hover:bg-red-50 border border-zinc-200 flex items-center justify-center transition-colors" title="Delete">
+                        <SubmitButton className="h-8 w-8 rounded-lg bg-zinc-50 text-zinc-500 hover:text-red-600 hover:bg-red-50 border border-zinc-200 flex items-center justify-center transition-colors" title="Delete">
                           <Trash2 className="h-4 w-4" />
                         </SubmitButton>
                       </form>
@@ -171,7 +172,7 @@ export default async function AdminPropertiesPage({
               ))}
               {(!properties || properties.length === 0) && (
                 <tr>
-                  <td colSpan={6} className="px-6 py-12 text-center text-zinc-500 font-medium">
+                  <td colSpan={7} className="px-6 py-12 text-center text-zinc-500 font-medium">
                     No properties found in the database.
                   </td>
                 </tr>
@@ -179,7 +180,7 @@ export default async function AdminPropertiesPage({
             </tbody>
           </table>
         </div>
-      </div>
+      </ArchitecturalPanel>
     </div>
   )
 }

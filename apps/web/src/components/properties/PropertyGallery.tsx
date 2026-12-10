@@ -1,37 +1,65 @@
 'use client'
 
-import { useState } from 'react'
-import { X, ChevronLeft, ChevronRight } from 'lucide-react'
+import { useState, useEffect, useCallback } from 'react'
+import { X, ChevronLeft, ChevronRight, Expand, Images, Layers, Video } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 
-interface PropertyGalleryProps {
-  media: { url: string; is_featured: boolean }[]
-  defaultImage: string
+interface MediaItem {
+  url: string
+  is_featured?: boolean
+  media_type?: string
 }
 
-export function PropertyGallery({ media, defaultImage }: PropertyGalleryProps) {
-  const images = media && media.length > 0 ? media.map(m => m.url) : [defaultImage]
+interface PropertyGalleryProps {
+  media: MediaItem[]
+  defaultImage: string
+  floorplans?: MediaItem[]
+  videos?: MediaItem[]
+}
+
+export function PropertyGallery({
+  media,
+  defaultImage,
+  floorplans = [],
+  videos = [],
+}: PropertyGalleryProps) {
+  const images = media && media.length > 0 ? media.map((m) => m.url) : [defaultImage]
+  const [activeAssetTab, setActiveAssetTab] = useState<'photos' | 'floorplan' | 'video'>('photos')
   const [isOpen, setIsOpen] = useState(false)
   const [currentIndex, setCurrentIndex] = useState(0)
+  const [startX, setStartX] = useState<number | null>(null)
+  const [endX, setEndX] = useState<number | null>(null)
+
+  const activeImages =
+    activeAssetTab === 'floorplan' && floorplans.length > 0
+      ? floorplans.map((f) => f.url)
+      : images
 
   const openLightbox = (index: number) => {
     setCurrentIndex(index)
     setIsOpen(true)
   }
 
-  const closeLightbox = () => setIsOpen(false)
+  const closeLightbox = useCallback(() => setIsOpen(false), [])
 
-  const nextImage = () => {
-    setCurrentIndex((prev) => (prev + 1) % images.length)
-  }
+  const nextImage = useCallback(() => {
+    setCurrentIndex((prev) => (prev + 1) % activeImages.length)
+  }, [activeImages.length])
 
-  const prevImage = () => {
-    setCurrentIndex((prev) => (prev - 1 + images.length) % images.length)
-  }
+  const prevImage = useCallback(() => {
+    setCurrentIndex((prev) => (prev - 1 + activeImages.length) % activeImages.length)
+  }, [activeImages.length])
 
-  // Swipe handling
-  const [startX, setStartX] = useState<number | null>(null)
-  const [endX, setEndX] = useState<number | null>(null)
+  useEffect(() => {
+    if (!isOpen) return
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') closeLightbox()
+      if (e.key === 'ArrowRight') nextImage()
+      if (e.key === 'ArrowLeft') prevImage()
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [isOpen, closeLightbox, nextImage, prevImage])
 
   const handlePointerDown = (e: React.PointerEvent) => {
     setStartX(e.clientX)
@@ -56,63 +84,133 @@ export function PropertyGallery({ media, defaultImage }: PropertyGalleryProps) {
     setEndX(null)
   }
 
+  const hasExtraTabs = floorplans.length > 0 || videos.length > 0
+
   return (
     <>
-      <div className="mb-8 grid grid-cols-1 md:grid-cols-4 gap-4 h-[400px] md:h-[500px]">
-        {/* Main large image */}
-        <div 
-          className={`rounded-xl overflow-hidden relative group cursor-pointer ${images.length > 1 ? 'md:col-span-3' : 'md:col-span-4'}`}
-          onClick={() => openLightbox(0)}
-        >
-          <img 
-            src={images[0]} 
-            alt="Main property view" 
-            fetchPriority="high"
-            decoding="async"
-            className="w-full h-full object-contain bg-zinc-100 transition-transform duration-500 group-hover:scale-105" 
-          />
-        </div>
-
-        {/* Small grid on the right (only if there are additional images) */}
-        {images.length > 1 && (
-          <div className="hidden md:flex flex-col gap-4">
-            <div 
-              className="h-1/2 rounded-xl overflow-hidden relative group cursor-pointer"
-              onClick={() => openLightbox(1)}
+      <div className="mb-10 space-y-3">
+        {/* Show real media asset switcher only when FLOORPLAN or VIDEO assets actually exist */}
+        {hasExtraTabs && (
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setActiveAssetTab('photos')}
+              className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-bold transition-all ${
+                activeAssetTab === 'photos'
+                  ? 'bg-brand-600 text-white shadow-sm'
+                  : 'bg-white dark:bg-surface-900 border border-surface-200 dark:border-surface-800 text-surface-700 dark:text-surface-300 hover:border-brand-300'
+              }`}
             >
-              <img 
-                src={images[1]} 
-                alt="Property view 2" 
-                loading="lazy"
-                decoding="async"
-                className="w-full h-full object-contain bg-zinc-100 transition-transform duration-500 group-hover:scale-105" 
-              />
-            </div>
-            
-            {images.length > 2 && (
-              <div 
-                className="h-1/2 rounded-xl overflow-hidden relative group cursor-pointer"
-                onClick={() => openLightbox(2)}
+              <Images className="h-3.5 w-3.5" />
+              Photos ({images.length})
+            </button>
+
+            {floorplans.length > 0 && (
+              <button
+                type="button"
+                onClick={() => setActiveAssetTab('floorplan')}
+                className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-bold transition-all ${
+                  activeAssetTab === 'floorplan'
+                    ? 'bg-brand-600 text-white shadow-sm'
+                    : 'bg-white dark:bg-surface-900 border border-surface-200 dark:border-surface-800 text-surface-700 dark:text-surface-300 hover:border-brand-300'
+                }`}
               >
-                {images.length > 3 && (
-                  <div className="absolute inset-0 bg-black/50 z-10 flex items-center justify-center transition-opacity hover:bg-black/60">
-                    <span className="text-white font-semibold text-lg">+{images.length - 3} Photos</span>
+                <Layers className="h-3.5 w-3.5" />
+                Floorplan ({floorplans.length})
+              </button>
+            )}
+
+            {videos.length > 0 && (
+              <button
+                type="button"
+                onClick={() => setActiveAssetTab('video')}
+                className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-bold transition-all ${
+                  activeAssetTab === 'video'
+                    ? 'bg-brand-600 text-white shadow-sm'
+                    : 'bg-white dark:bg-surface-900 border border-surface-200 dark:border-surface-800 text-surface-700 dark:text-surface-300 hover:border-brand-300'
+                }`}
+              >
+                <Video className="h-3.5 w-3.5" />
+                Video ({videos.length})
+              </button>
+            )}
+          </div>
+        )}
+
+        {activeAssetTab === 'video' && videos.length > 0 ? (
+          <div className="rounded-2xl overflow-hidden border border-surface-200/80 dark:border-surface-800 bg-black arch-elevation-2 h-[380px] md:h-[500px] flex items-center justify-center">
+            <video
+              src={videos[0].url}
+              controls
+              playsInline
+              className="h-full w-full object-contain"
+            />
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-4 md:grid-rows-2 gap-4 h-[360px] md:h-[480px]">
+            {/* Main Showcase Frame */}
+            <div
+              className={`h-full min-h-0 rounded-2xl overflow-hidden relative group cursor-pointer border border-surface-200/80 dark:border-surface-800 bg-surface-950 arch-elevation-2 ${
+                activeImages.length > 1 ? 'md:col-span-3 md:row-span-2' : 'md:col-span-4 md:row-span-2'
+              }`}
+              onClick={() => openLightbox(0)}
+            >
+              <img
+                src={activeImages[0]}
+                alt={activeAssetTab === 'floorplan' ? 'Property floorplan' : 'Main property view'}
+                fetchPriority="high"
+                decoding="async"
+                className="w-full h-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.03]"
+              />
+              <div className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-black/55 to-transparent" />
+              <div className="pointer-events-none absolute bottom-4 right-4 inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-black/60 px-3.5 py-1.5 text-xs font-semibold text-white backdrop-blur-md">
+                <Expand className="h-3.5 w-3.5 text-brand-400" />
+                View Fullscreen ({activeImages.length})
+              </div>
+            </div>
+
+            {/* Secondary Stacked Previews */}
+            {activeImages.length > 1 && (
+              <>
+                <div
+                  className="hidden md:block h-full min-h-0 rounded-2xl overflow-hidden relative group cursor-pointer border border-surface-200/80 dark:border-surface-800 bg-surface-950 arch-elevation-1"
+                  onClick={() => openLightbox(1)}
+                >
+                  <img
+                    src={activeImages[1]}
+                    alt="Property view 2"
+                    loading="lazy"
+                    decoding="async"
+                    className="w-full h-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-105"
+                  />
+                </div>
+
+                {activeImages.length > 2 ? (
+                  <div
+                    className="hidden md:block h-full min-h-0 rounded-2xl overflow-hidden relative group cursor-pointer border border-surface-200/80 dark:border-surface-800 bg-surface-950 arch-elevation-1"
+                    onClick={() => openLightbox(2)}
+                  >
+                    {activeImages.length > 3 && (
+                      <div className="absolute inset-0 bg-black/55 z-10 flex items-center justify-center transition-colors group-hover:bg-black/65 backdrop-blur-[1px]">
+                        <span className="text-white font-bold text-base tracking-tight">
+                          +{activeImages.length - 3} More Photos
+                        </span>
+                      </div>
+                    )}
+                    <img
+                      src={activeImages[2]}
+                      alt="Property view 3"
+                      loading="lazy"
+                      decoding="async"
+                      className="w-full h-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-105"
+                    />
+                  </div>
+                ) : (
+                  <div className="hidden md:flex h-full min-h-0 rounded-2xl border border-surface-200 dark:border-surface-800 bg-surface-100 dark:bg-surface-900 items-center justify-center text-surface-400">
+                    <span className="text-xs font-medium">2 Photos Total</span>
                   </div>
                 )}
-                <img 
-                  src={images[2]} 
-                  alt="Property view 3" 
-                  loading="lazy"
-                  decoding="async"
-                  className="w-full h-full object-contain bg-zinc-100 transition-transform duration-500 group-hover:scale-105" 
-                />
-              </div>
-            )}
-            
-            {images.length === 2 && (
-              <div className="h-1/2 rounded-xl overflow-hidden bg-zinc-100 dark:bg-zinc-800 flex items-center justify-center text-zinc-400">
-                <span className="text-sm">No more photos</span>
-              </div>
+              </>
             )}
           </div>
         )}
@@ -120,30 +218,30 @@ export function PropertyGallery({ media, defaultImage }: PropertyGalleryProps) {
 
       {/* Fullscreen Lightbox */}
       {isOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/95 backdrop-blur-sm">
-          <Button 
-            variant="ghost" 
-            size="icon" 
-            className="absolute top-4 right-4 text-white hover:bg-white/20 z-50"
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/95 backdrop-blur-md">
+          <Button
+            variant="ghost"
+            size="icon"
+            className="absolute top-4 right-4 text-white hover:bg-white/20 z-50 rounded-full"
             onClick={closeLightbox}
           >
             <X className="h-6 w-6" />
           </Button>
 
-          {images.length > 1 && (
+          {activeImages.length > 1 && (
             <>
-              <Button 
-                variant="ghost" 
-                size="icon" 
-                className="absolute left-4 top-1/2 -translate-y-1/2 text-white hover:bg-white/20"
+              <Button
+                variant="ghost"
+                size="icon"
+                className="absolute left-4 top-1/2 -translate-y-1/2 text-white hover:bg-white/20 rounded-full"
                 onClick={prevImage}
               >
                 <ChevronLeft className="h-10 w-10" />
               </Button>
-              <Button 
-                variant="ghost" 
-                size="icon" 
-                className="absolute right-4 top-1/2 -translate-y-1/2 text-white hover:bg-white/20"
+              <Button
+                variant="ghost"
+                size="icon"
+                className="absolute right-4 top-1/2 -translate-y-1/2 text-white hover:bg-white/20 rounded-full"
                 onClick={nextImage}
               >
                 <ChevronRight className="h-10 w-10" />
@@ -151,7 +249,7 @@ export function PropertyGallery({ media, defaultImage }: PropertyGalleryProps) {
             </>
           )}
 
-          <div 
+          <div
             className="w-full max-w-5xl px-4 flex items-center justify-center touch-none select-none cursor-grab active:cursor-grabbing"
             onPointerDown={handlePointerDown}
             onPointerMove={handlePointerMove}
@@ -159,16 +257,16 @@ export function PropertyGallery({ media, defaultImage }: PropertyGalleryProps) {
             onPointerLeave={handlePointerUp}
             onPointerCancel={handlePointerUp}
           >
-            <img 
-              src={images[currentIndex]} 
-              alt={`Property image ${currentIndex + 1}`} 
-              className="max-h-[85vh] max-w-full object-contain pointer-events-none"
+            <img
+              src={activeImages[currentIndex]}
+              alt={`Property asset ${currentIndex + 1}`}
+              className="max-h-[85vh] max-w-full object-contain pointer-events-none rounded-lg"
               draggable="false"
             />
           </div>
-          
-          <div className="absolute bottom-4 left-1/2 -translate-x-1/2 text-white/70 text-sm font-medium">
-            {currentIndex + 1} / {images.length}
+
+          <div className="absolute bottom-5 left-1/2 -translate-x-1/2 rounded-full border border-white/15 bg-black/60 px-4 py-1.5 text-white/90 text-xs font-bold backdrop-blur-md">
+            {currentIndex + 1} / {activeImages.length}
           </div>
         </div>
       )}

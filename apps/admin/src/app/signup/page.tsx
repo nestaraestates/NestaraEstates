@@ -36,19 +36,22 @@ export default async function SignupPage({
   }
 
   return (
-    <div className="flex min-h-[80vh] flex-col items-center justify-center py-12 sm:px-6 lg:px-8">
+    <div className="relative flex min-h-[100dvh] flex-col items-center justify-center bg-[radial-gradient(ellipse_at_top_left,_rgba(16,185,129,0.08),_transparent_55%)] bg-zinc-50 py-10 px-4 sm:px-6 lg:px-8">
       <div className="sm:mx-auto sm:w-full sm:max-w-md text-center">
-        <h2 className="mt-6 text-3xl font-bold tracking-tight text-zinc-900 dark:text-white">
+        <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-emerald-700">
+          Nestara Estates Portal
+        </p>
+        <h1 className="mt-2 text-3xl font-bold tracking-tight text-zinc-950">
           Create an Account
-        </h2>
-        <p className="mt-2 text-sm text-zinc-600 dark:text-zinc-400">
-          Join Nestara Estates to list and save properties.
+        </h1>
+        <p className="mt-1.5 text-sm text-zinc-500">
+          Register an account for Nestara Estates platform access.
         </p>
       </div>
 
-      <div className="mt-8 sm:mx-auto sm:w-full sm:max-w-md">
-        <div className="bg-white px-4 py-8 shadow sm:rounded-lg sm:px-10 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800">
-          <form className="space-y-4" action={signup as any}>
+      <div className="mt-6 sm:mx-auto sm:w-full sm:max-w-md">
+        <div className="rounded-2xl border border-zinc-200/90 bg-white px-5 py-7 arch-elevation-2 sm:px-8">
+          <form className="space-y-4" action={signup as unknown as (formData: FormData) => Promise<void>}>
             {resolvedParams?.error && (
               <div className="rounded-md bg-red-50 p-4 text-sm text-red-500 dark:bg-red-950/50">
                 {resolvedParams.error}
@@ -97,7 +100,7 @@ export default async function SignupPage({
               </div>
             </div>
 
-            <Button type="submit" className="w-full bg-amber-500 text-white hover:bg-amber-600">
+            <Button type="submit" className="w-full bg-emerald-600 text-white hover:bg-emerald-700">
               Sign up
             </Button>
           </form>

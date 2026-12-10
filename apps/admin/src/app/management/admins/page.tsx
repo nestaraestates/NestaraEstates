@@ -1,13 +1,12 @@
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { ArchitecturalPageHeader, ArchitecturalPanel } from '@/components/design-system/ArchitecturalSurface'
 import { createClient } from '@/utils/supabase/server'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { Search, ShieldAlert, ShieldCheck, User, ShieldX, Key, CheckCircle2 } from 'lucide-react'
+import { Search, ShieldCheck, User, ShieldX, Key } from 'lucide-react'
 import Link from 'next/link'
 import { promoteToAdmin, demoteFromAdmin } from '../actions'
 import { isSuperAdmin, SUPER_ADMIN_EMAILS } from '@/lib/admin'
 import { redirect } from 'next/navigation'
-import { SubmitButton } from '@/components/admin/SubmitButton'
 
 export default async function ManageAdminsPage({
   searchParams,
@@ -37,33 +36,33 @@ export default async function ManageAdminsPage({
 
   return (
     <div className="space-y-8 max-w-[1400px] mx-auto pb-12">
-      <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
-        <div>
-          <div className="flex items-center gap-2">
-            <Link href="/management" className="text-zinc-500 hover:text-zinc-900 transition-colors">
-              &larr; Back to Users
-            </Link>
-          </div>
-          <h1 className="text-3xl font-bold tracking-tight text-zinc-900 mt-2">Manage Admins</h1>
-          <p className="text-zinc-500 mt-1 text-sm md:text-base">Grant or revoke administrative privileges for users. Requires security key.</p>
-        </div>
-        
-        <form method="GET" action="/management/admins" className="flex items-center gap-2 w-full md:w-auto">
-          <div className="relative w-full md:w-80">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-zinc-400" />
-            <Input 
-              type="search" 
-              name="q"
-              placeholder="Search users to promote..." 
-              className="pl-9 bg-white shadow-sm border-zinc-200 focus-visible:ring-zinc-900 rounded-lg"
-              defaultValue={q}
-            />
-          </div>
-          <Button type="submit" className="bg-zinc-900 text-white hover:bg-zinc-800 rounded-lg shadow-sm">Search</Button>
-        </form>
+      <div className="space-y-4">
+        <Link href="/management" className="inline-flex items-center text-sm font-medium text-zinc-500 hover:text-zinc-950 transition-colors">
+          &larr; Back to Users
+        </Link>
+        <ArchitecturalPageHeader
+          eyebrow="Role Governance"
+          title="Manage Admins"
+          description="Grant or revoke administrative privileges for users. Requires master security key."
+          actions={
+            <form method="GET" action="/management/admins" className="flex items-center gap-2 w-full md:w-auto">
+              <div className="relative w-full md:w-72">
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-zinc-400" />
+                <Input 
+                  type="search" 
+                  name="q"
+                  placeholder="Search users to promote..." 
+                  className="pl-9 bg-white border-zinc-200 focus-visible:ring-emerald-600 rounded-lg"
+                  defaultValue={q}
+                />
+              </div>
+              <Button type="submit" className="bg-zinc-950 text-white hover:bg-zinc-900 rounded-lg">Search</Button>
+            </form>
+          }
+        />
       </div>
       
-      <Card className="border-zinc-200 shadow-sm overflow-hidden bg-white rounded-xl">
+      <ArchitecturalPanel elevation="2" className="overflow-hidden">
         <div className="border-b border-zinc-100 bg-zinc-50/50 px-6 py-5 flex items-center justify-between">
           <div>
             <h2 className="text-lg font-semibold text-zinc-900">{q ? 'Search Results' : 'Current Administrators'}</h2>
@@ -166,7 +165,7 @@ export default async function ManageAdminsPage({
             </div>
           )}
         </div>
-      </Card>
+      </ArchitecturalPanel>
     </div>
   )
 }

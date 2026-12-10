@@ -4,6 +4,7 @@ import { isSuperAdmin } from '@/lib/admin'
 import Link from 'next/link'
 import { MessageSquare, ArrowRight } from 'lucide-react'
 import { AdvancedSearchControls } from '@/components/AdvancedSearchControls'
+import { ArchitecturalPageHeader, ArchitecturalPanel } from '@/components/design-system/ArchitecturalSurface'
 
 export const dynamic = 'force-dynamic'
 
@@ -45,32 +46,27 @@ export default async function AdminInboxPage({
   const { data: leads } = await query
 
   return (
-    <div className="container mx-auto px-4 py-8 max-w-5xl">
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-8">
-        <div className="flex items-center gap-3">
-          <div className="bg-blue-100 text-blue-600 p-3 rounded-2xl">
-            <MessageSquare className="h-8 w-8" />
-          </div>
-          <div>
-            <h1 className="text-3xl font-black text-zinc-900 tracking-tight">Admin Inbox</h1>
-            <p className="text-zinc-500 font-medium">All incoming buyer chats and enquiries</p>
-          </div>
-        </div>
-
-        <AdvancedSearchControls 
-          placeholder="Search messages..." 
-          filters={[
-            { key: 'status', label: 'All Statuses', options: [
-              { label: 'New', value: 'NEW' },
-              { label: 'Pending', value: 'PENDING' },
-              { label: 'Contacted', value: 'CONTACTED' },
-              { label: 'Closed', value: 'CLOSED' }
+    <div className="space-y-6 pb-8">
+      <ArchitecturalPageHeader
+        eyebrow="Communications"
+        title="Admin Inbox"
+        description="Centralized queue for incoming buyer chats, property enquiries, and CRM threads."
+        actions={
+          <AdvancedSearchControls
+            placeholder="Search messages..."
+            filters={[
+              { key: 'status', label: 'All Statuses', options: [
+                { label: 'New', value: 'NEW' },
+                { label: 'Pending', value: 'PENDING' },
+                { label: 'Contacted', value: 'CONTACTED' },
+                { label: 'Closed', value: 'CLOSED' }
+              ]}
             ]}
-          ]} 
-        />
-      </div>
+          />
+        }
+      />
 
-      <div className="bg-white border border-zinc-200 rounded-3xl p-6 shadow-sm min-h-[500px]">
+      <ArchitecturalPanel elevation="2" className="p-6 min-h-[500px]">
         {(!leads || leads.length === 0) ? (
           <div className="text-center py-20 border-2 border-dashed border-zinc-200 rounded-2xl">
             <MessageSquare className="h-10 w-10 text-zinc-300 mx-auto mb-3" />
@@ -78,11 +74,13 @@ export default async function AdminInboxPage({
           </div>
         ) : (
           <div className="grid gap-4">
-            {leads.map((lead: any) => (
+            {leads.map((lead) => {
+              const prop = Array.isArray(lead.properties) ? lead.properties[0] : (lead.properties as { title?: string } | null)
+              return (
               <Link 
                 key={lead.id} 
                 href={`/crm/${lead.id}`}
-                className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 p-5 rounded-2xl border border-zinc-200 hover:border-blue-300 hover:bg-blue-50/50 transition-colors group"
+                className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 p-5 rounded-2xl border border-zinc-200 hover:border-emerald-300 hover:bg-emerald-50/40 arch-transition group"
               >
                 <div>
                   <div className="flex items-center gap-2 mb-1">
@@ -91,25 +89,26 @@ export default async function AdminInboxPage({
                       {lead.status}
                     </span>
                   </div>
-                  <p className="text-xs font-bold text-blue-600 uppercase tracking-wider mb-2">
-                    Property: {lead.properties?.title || 'Unknown Property'}
+                  <p className="text-xs font-bold text-emerald-700 uppercase tracking-wider mb-2">
+                    Property: {prop?.title || 'Unknown Property'}
                   </p>
                   <p className="text-sm text-zinc-600 line-clamp-1 italic">
-                    "{lead.message || 'Started a chat session...'}"
+                    &ldquo;{lead.message || 'Started a chat session...'}&rdquo;
                   </p>
                 </div>
                 
-                <div className="flex items-center gap-4 text-zinc-400 group-hover:text-blue-600 transition-colors">
+                <div className="flex items-center gap-4 text-zinc-400 group-hover:text-emerald-700 transition-colors">
                   <span className="text-xs font-medium">
                     {new Date(lead.created_at).toLocaleDateString()}
                   </span>
                   <ArrowRight className="h-5 w-5" />
                 </div>
               </Link>
-            ))}
+              )
+            })}
           </div>
         )}
-      </div>
+      </ArchitecturalPanel>
     </div>
   )
 }

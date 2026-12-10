@@ -1,9 +1,9 @@
 import { createClient } from '@/utils/supabase/server'
-import { Card } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
-import { Search, ShieldCheck, ShieldAlert, Star, Shield, SearchIcon, CheckCircle2 } from 'lucide-react'
+import { Search, ShieldCheck, ShieldAlert, Star, Shield, SearchIcon } from 'lucide-react'
 import Link from 'next/link'
 import { updateProfessionalVerificationLevel } from '../actions'
+import { ArchitecturalPageHeader, ArchitecturalPanel } from '@/components/design-system/ArchitecturalSurface'
 
 export const metadata = {
   title: 'Professionals Management | Admin',
@@ -71,13 +71,14 @@ export default async function ProfessionalsManagementPage({
   }
 
   return (
-    <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight text-zinc-900">Professionals Management</h1>
-        <p className="text-sm text-zinc-500 mt-1">Manage professional accounts and verification levels.</p>
-      </div>
+    <div className="space-y-6 pb-10">
+      <ArchitecturalPageHeader
+        eyebrow="Partner Registry"
+        title="Professionals Management"
+        description="Review service providers and assign Nestara verification tiers (L1–L4)."
+      />
 
-      <Card className="overflow-hidden border-zinc-200 shadow-sm bg-white">
+      <ArchitecturalPanel elevation="2" className="overflow-hidden">
         <div className="p-4 border-b border-zinc-100 bg-zinc-50/50 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <form className="relative w-full max-w-sm" action="/management/professionals" method="GET">
             <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
@@ -195,7 +196,7 @@ export default async function ProfessionalsManagementPage({
             </div>
           )}
         </div>
-      </Card>
+      </ArchitecturalPanel>
     </div>
   )
 }

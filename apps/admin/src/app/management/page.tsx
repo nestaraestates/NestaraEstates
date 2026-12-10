@@ -1,10 +1,10 @@
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { ArchitecturalPageHeader, ArchitecturalPanel } from '@/components/design-system/ArchitecturalSurface'
 import { createClient } from '@/utils/supabase/server'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { Search, ShieldAlert, ShieldCheck, User, UserX, MoreVertical, Key, Ban, CheckCircle2 } from 'lucide-react'
+import { Search, ShieldAlert, ShieldCheck, User, Ban, CheckCircle2 } from 'lucide-react'
 import Link from 'next/link'
-import { promoteToAdmin, demoteFromAdmin, updateUserStatus } from './actions'
+import { updateUserStatus } from './actions'
 import { isSuperAdmin } from '@/lib/admin'
 
 export default async function ManagementPage({
@@ -41,62 +41,62 @@ export default async function ManagementPage({
   return (
     <div className="space-y-8 max-w-[1400px] mx-auto pb-12">
       {/* Header Section */}
-      <div className="flex flex-col xl:flex-row justify-between items-start xl:items-center gap-4">
-        <div>
-          <h1 className="text-3xl font-bold tracking-tight text-zinc-900">User Management</h1>
-          <p className="text-zinc-500 mt-1 text-sm md:text-base">Monitor user accounts, manage roles, and enforce security policies.</p>
-        </div>
-        
-        <div className="flex flex-col lg:flex-row items-start lg:items-center gap-4 w-full xl:w-auto">
-          {isSuper && (
-            <Link href="/management/admins">
-              <Button variant="outline" className="w-full lg:w-auto shadow-sm whitespace-nowrap">
-                <ShieldCheck className="h-4 w-4 mr-2" /> Manage Admins
-              </Button>
-            </Link>
-          )}
-          <form method="GET" action="/management" className="flex flex-col sm:flex-row items-center gap-3 w-full lg:w-auto bg-zinc-50/80 p-2 rounded-xl border border-zinc-100">
-            <div className="relative w-full sm:w-56">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-zinc-400" />
-              <Input 
-                type="search" 
-                name="q"
-                placeholder="Search users..." 
-                className="pl-9 bg-white shadow-sm border-zinc-200 focus-visible:ring-zinc-900 rounded-lg h-10"
-                defaultValue={q}
-              />
-            </div>
-            
-            <div className="flex w-full sm:w-auto gap-3">
-              <select 
-                name="role" 
-                defaultValue={role}
-                className="w-full sm:w-auto h-10 px-3 py-2 text-sm bg-white border border-zinc-200 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-zinc-900"
-              >
-                <option value="">All Roles</option>
-                <option value="USER">Users</option>
-                <option value="ADMIN">Admins</option>
-              </select>
+      <ArchitecturalPageHeader
+        eyebrow="Access & Policy"
+        title="User Management"
+        description="Monitor user accounts, manage roles, and enforce platform security policies."
+        actions={
+          <div className="flex flex-col lg:flex-row items-start lg:items-center gap-3 w-full">
+            {isSuper && (
+              <Link href="/management/admins">
+                <Button variant="outline" className="w-full lg:w-auto whitespace-nowrap">
+                  <ShieldCheck className="h-4 w-4 mr-2 text-emerald-600" /> Manage Admins
+                </Button>
+              </Link>
+            )}
+            <form method="GET" action="/management" className="flex flex-col sm:flex-row items-center gap-2.5 w-full lg:w-auto bg-zinc-50 p-1.5 rounded-xl border border-zinc-200/80">
+              <div className="relative w-full sm:w-52">
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-zinc-400" />
+                <Input 
+                  type="search" 
+                  name="q"
+                  placeholder="Search users..." 
+                  className="pl-9 bg-white border-zinc-200 focus-visible:ring-emerald-600 rounded-lg h-9"
+                  defaultValue={q}
+                />
+              </div>
               
-              <select 
-                name="status" 
-                defaultValue={status}
-                className="w-full sm:w-auto h-10 px-3 py-2 text-sm bg-white border border-zinc-200 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-zinc-900"
-              >
-                <option value="">All Statuses</option>
-                <option value="ACTIVE">Active</option>
-                <option value="SUSPENDED">Suspended</option>
-                <option value="BANNED">Banned</option>
-              </select>
-            </div>
+              <div className="flex w-full sm:w-auto gap-2">
+                <select 
+                  name="role" 
+                  defaultValue={role}
+                  className="w-full sm:w-auto h-9 px-3 py-1.5 text-sm bg-white border border-zinc-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-600"
+                >
+                  <option value="">All Roles</option>
+                  <option value="USER">Users</option>
+                  <option value="ADMIN">Admins</option>
+                </select>
+                
+                <select 
+                  name="status" 
+                  defaultValue={status}
+                  className="w-full sm:w-auto h-9 px-3 py-1.5 text-sm bg-white border border-zinc-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-600"
+                >
+                  <option value="">All Statuses</option>
+                  <option value="ACTIVE">Active</option>
+                  <option value="SUSPENDED">Suspended</option>
+                  <option value="BANNED">Banned</option>
+                </select>
+              </div>
 
-            <Button type="submit" className="w-full sm:w-auto bg-zinc-900 text-white hover:bg-zinc-800 rounded-lg shadow-sm h-10 px-6">Filter</Button>
-          </form>
-        </div>
-      </div>
+              <Button type="submit" className="w-full sm:w-auto bg-zinc-950 text-white hover:bg-zinc-900 rounded-lg h-9 px-5">Filter</Button>
+            </form>
+          </div>
+        }
+      />
       
       {/* Main Table Card */}
-      <Card className="border-zinc-200 shadow-sm overflow-hidden bg-white rounded-xl">
+      <ArchitecturalPanel elevation="2" className="overflow-hidden">
         <div className="border-b border-zinc-100 bg-zinc-50/50 px-6 py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <h2 className="text-lg font-semibold text-zinc-900">Registered Users</h2>
@@ -236,7 +236,7 @@ export default async function ManagementPage({
             </div>
           )}
         </div>
-      </Card>
+      </ArchitecturalPanel>
     </div>
   )
 }

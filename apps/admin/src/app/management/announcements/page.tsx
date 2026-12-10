@@ -1,9 +1,7 @@
 import { createClient } from '@/utils/supabase/server'
 import { redirect } from 'next/navigation'
-import { Megaphone, Send } from 'lucide-react'
-import { Card } from '@/components/ui/card'
-import { Button } from '@/components/ui/button'
 import { BroadcastForm } from './BroadcastForm'
+import { ArchitecturalPageHeader, ArchitecturalPanel } from '@/components/design-system/ArchitecturalSurface'
 
 export const dynamic = 'force-dynamic'
 
@@ -13,24 +11,19 @@ export default async function AnnouncementsPage() {
   if (!user) redirect('/login')
 
   return (
-    <div className="max-w-4xl mx-auto space-y-6">
-      <div>
-        <h1 className="text-2xl md:text-3xl font-bold text-zinc-900 tracking-tight flex items-center gap-3">
-          <Megaphone className="h-8 w-8 text-indigo-600" />
-          Global Announcements
-        </h1>
-        <p className="text-zinc-500 mt-1 text-sm md:text-base">
-          Send an important alert to every single registered user in Nestara Estates.
-          This will trigger an in-app notification and an OS-level Push Notification.
-        </p>
-      </div>
+    <div className="max-w-4xl mx-auto space-y-6 pb-10">
+      <ArchitecturalPageHeader
+        eyebrow="Platform Broadcast"
+        title="Global Announcements"
+        description="Send an alert to every registered Nestara Estates user via in-app notification and OS push."
+      />
 
-      <Card className="p-6 md:p-8 shadow-sm border-zinc-200">
+      <ArchitecturalPanel elevation="2" className="p-6 md:p-8">
         <BroadcastForm />
-      </Card>
+      </ArchitecturalPanel>
       
-      <div className="bg-blue-50 border border-blue-100 rounded-lg p-4 text-sm text-blue-800">
-        <strong>Warning:</strong> Broadcasting will immediately send a push notification to thousands of devices. Please proofread your announcement before sending.
+      <div className="bg-amber-50/80 border border-amber-200 rounded-xl p-4 text-sm text-amber-900">
+        <strong>Warning:</strong> Broadcasting will immediately send a push notification to registered devices. Please proofread your announcement before sending.
       </div>
     </div>
   )

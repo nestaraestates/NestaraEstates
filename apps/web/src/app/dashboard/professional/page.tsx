@@ -62,12 +62,17 @@ export default async function ProfessionalDashboard() {
     .eq('status', 'OPEN')
     .order('created_at', { ascending: false })
 
-  // Filter leads: show global leads AND direct leads targeted at this specific professional
-  const leads = allLeads?.filter((lead: any) => {
+  const leads = (allLeads as unknown as {
+    id: string
+    service_category: string
+    details: string | null
+    budget_approx: number | null
+    location_data?: { city?: string } | null
+  }[] | null)?.filter((lead) => {
     if (lead.details?.startsWith('DIRECT_REQUEST_FOR:')) {
-      return lead.details.startsWith(`DIRECT_REQUEST_FOR:${user.id}`);
+      return lead.details.startsWith(`DIRECT_REQUEST_FOR:${user.id}`)
     }
-    return true; // it's a global lead
+    return true
   }) || []
 
   // Fetch quotes submitted by this professional
@@ -80,11 +85,14 @@ export default async function ProfessionalDashboard() {
 
 
   return (
-    <div className="max-w-7xl mx-auto px-4 py-8 space-y-8 pb-20">
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+    <div className="space-y-8 pb-12">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-5 border-b border-surface-100 dark:border-surface-800">
         <div>
-          <h1 className="text-3xl font-bold text-surface-900">Professional Hub</h1>
-          <p className="text-surface-500 mt-1">Manage your {profile.category.toLowerCase()} services, portfolio, and leads.</p>
+          <span className="text-[11px] font-bold uppercase tracking-wider text-brand-600 dark:text-brand-400">
+            Nestara Pro Workspace
+          </span>
+          <h1 className="text-3xl font-black text-surface-900 dark:text-white tracking-tight mt-0.5">Professional Hub</h1>
+          <p className="text-surface-500 dark:text-surface-400 mt-1">Manage your {profile.category.toLowerCase()} services, portfolio, and leads.</p>
         </div>
         
         <form action={toggleAvailability.bind(null, profile.is_available)}>
@@ -105,7 +113,7 @@ export default async function ProfessionalDashboard() {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
         {/* Left Column: Profile Card */}
         <div className="lg:col-span-1 space-y-6">
-          <Card className="border-surface-200 shadow-sm">
+          <Card className="border-surface-200/90 dark:border-surface-800 arch-elevation-1 rounded-2xl overflow-hidden">
             <CardHeader className="bg-surface-50/50 border-b border-surface-100">
               <div className="inline-block px-3 py-1 rounded-full bg-brand-100 text-brand-700 text-xs font-bold mb-2 w-max">
                 {profile.sub_category}
@@ -194,15 +202,15 @@ export default async function ProfessionalDashboard() {
                   </div>
                   <h3 className="text-lg font-bold text-surface-900 mb-2">No Active Leads</h3>
                   <p className="text-surface-500 max-w-md">
-                    You don't have any pending service requests right now.
+                    You don&apos;t have any pending service requests right now.
                   </p>
                 </div>
               ) : (
                 <div className="divide-y divide-surface-100">
-                  {leads.map((lead: any) => {
+                  {leads.map((lead) => {
                     const hasQuoted = quotedRequestIds.has(lead.id);
                     const isDirect = lead.details?.startsWith('DIRECT_REQUEST_FOR:');
-                    const displayDetails = isDirect ? lead.details.split('|').slice(1).join('|').trim() : lead.details;
+                    const displayDetails = isDirect && lead.details ? lead.details.split('|').slice(1).join('|').trim() : lead.details;
                     
                     return (
                       <div key={lead.id} className={`p-6 transition-colors ${isDirect ? 'bg-amber-50/50 hover:bg-amber-50 dark:bg-amber-950/20' : 'hover:bg-surface-50'}`}>

@@ -44,7 +44,7 @@ export function LoginForm() {
           })
         }}
         variant="outline" 
-        className="w-full font-medium"
+        className="w-full h-11 rounded-xl font-semibold"
       >
         <svg className="mr-2 h-4 w-4" viewBox="0 0 24 24">
           <path
@@ -71,25 +71,25 @@ export function LoginForm() {
           <span className="w-full border-t border-zinc-200 dark:border-zinc-800" />
         </div>
         <div className="relative flex justify-center text-xs uppercase">
-          <span className="bg-white px-2 text-zinc-500 dark:bg-zinc-950">Or continue with email</span>
+          <span className="bg-white px-2 text-surface-500 dark:bg-surface-900">Or continue with email</span>
         </div>
       </div>
 
       <form action={formAction} className="space-y-4">
         <div className="space-y-2">
           <Label htmlFor="email">Email</Label>
-          <Input id="email" name="email" type="email" placeholder="you@example.com" required className="bg-white dark:bg-zinc-900" />
+          <Input id="email" name="email" type="email" placeholder="you@example.com" required className="h-11 rounded-xl bg-white dark:bg-surface-950" />
         </div>
         <div className="space-y-2">
           <div className="flex items-center justify-between">
             <Label htmlFor="password">Password</Label>
-            <Link href="/forgot-password" className="text-xs text-amber-600 hover:text-amber-500 font-medium">
+            <Link href="/forgot-password" className="text-xs text-brand-600 hover:text-brand-500 font-semibold">
               Forgot password?
             </Link>
           </div>
-          <Input id="password" name="password" type="password" required className="bg-white dark:bg-zinc-900" />
+          <Input id="password" name="password" type="password" required className="h-11 rounded-xl bg-white dark:bg-surface-950" />
         </div>
-        <Button type="submit" disabled={pending} className="w-full bg-zinc-900 hover:bg-zinc-800 text-white dark:bg-white dark:text-zinc-900 dark:hover:bg-zinc-200">
+        <Button type="submit" disabled={pending} className="w-full h-11 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold">
           {pending ? 'Signing In...' : 'Sign In'}
         </Button>
       </form>
