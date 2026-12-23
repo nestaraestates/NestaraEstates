@@ -7,7 +7,7 @@ import { submitEnquiry } from '@/app/property/[id]/actions'
 
 interface EnquiryWidgetProps {
   propertyId: string
-  profile: any
+  profile: { full_name?: string | null; email?: string | null; phone_number?: string | null; address?: string | null } | null
   forceOpen?: boolean
   onCancel?: () => void
 }
@@ -24,70 +24,75 @@ export function EnquiryWidget({ propertyId, profile, forceOpen = false, onCancel
 
   if (!isOpen) {
     return (
-      <div className="rounded-xl border border-zinc-200 bg-white p-4 shadow-sm text-center dark:border-zinc-800 dark:bg-zinc-950">
-        <h3 className="text-xl font-bold text-zinc-900 dark:text-white mb-2">Interested in this property?</h3>
-        <p className="text-sm text-zinc-500 dark:text-zinc-400 mb-6">Contact our agents to negotiate or ask questions.</p>
-        <Button onClick={() => setIsOpen(true)} className="w-full bg-amber-500 hover:bg-amber-600 text-white font-bold">
-          Apply for Enquiry / Chat
+      <div className="rounded-2xl border border-surface-200 bg-white p-5 shadow-sm text-center dark:border-surface-800 dark:bg-surface-900">
+        <h3 className="font-serif-display text-xl font-semibold text-surface-900 dark:text-white mb-2">
+          Interested in this property?
+        </h3>
+        <p className="text-sm text-surface-500 dark:text-surface-400 mb-5">
+          Submit your enquiry to schedule a visit or verify documents.
+        </p>
+        <Button onClick={() => setIsOpen(true)} className="w-full h-11 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-semibold">
+          Submit Property Enquiry
         </Button>
       </div>
     )
   }
 
   return (
-    <div className={forceOpen ? "p-4" : "rounded-xl border border-zinc-200 bg-white p-4 shadow-sm dark:border-zinc-800 dark:bg-zinc-950"}>
-      <div className="mb-6">
-        <h3 className="text-xl font-bold text-zinc-900 dark:text-white">Contact Nestara Agent</h3>
-        <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
-          Please confirm your details. This will save to your profile for future use.
+    <div className={forceOpen ? 'p-2' : 'rounded-2xl border border-surface-200 bg-white p-5 shadow-sm dark:border-surface-800 dark:bg-surface-900'}>
+      <div className="mb-5">
+        <h3 className="font-serif-display text-xl font-semibold text-surface-900 dark:text-white">
+          Contact Nestara Desk
+        </h3>
+        <p className="mt-1 text-xs text-surface-600 dark:text-surface-400">
+          Share your contact details for callback and document walkthrough.
         </p>
       </div>
 
-      <form 
+      <form
         action={async (formData) => {
           setIsSubmitting(true)
           await submitEnquiry(formData)
-          // Form submission will revalidate path, swapping this widget for the Chat component!
-        }} 
-        className="space-y-4 mb-6"
+        }}
+        className="space-y-3.5"
       >
         <input type="hidden" name="property_id" value={propertyId} />
-        
+
         <div>
-          <label className="text-xs font-bold text-zinc-500 dark:text-zinc-400 uppercase mb-1 block">Full Name</label>
-          <Input name="name" value={formVals.name} onChange={e => setFormVals({...formVals, name: e.target.value})} placeholder="Your Name" required className="bg-white dark:bg-zinc-900" />
-        </div>
-        
-        <div>
-          <label className="text-xs font-bold text-zinc-500 dark:text-zinc-400 uppercase mb-1 block">Email</label>
-          <Input name="email" type="email" value={formVals.email} onChange={e => setFormVals({...formVals, email: e.target.value})} placeholder="Your Email" required className="bg-white dark:bg-zinc-900" />
-        </div>
-        
-        <div>
-          <label className="text-xs font-bold text-zinc-500 dark:text-zinc-400 uppercase mb-1 block">Phone Number</label>
-          <Input name="phone" value={formVals.phone} onChange={e => setFormVals({...formVals, phone: e.target.value})} placeholder="Your Phone Number" required className="bg-white dark:bg-zinc-900" />
+          <label className="text-xs font-bold text-surface-500 dark:text-surface-400 uppercase mb-1 block">Full Name</label>
+          <Input name="name" value={formVals.name} onChange={e => setFormVals({ ...formVals, name: e.target.value })} placeholder="Your Name" required className="h-11 rounded-xl bg-surface-50 dark:bg-surface-950" />
         </div>
 
         <div>
-          <label className="text-xs font-bold text-zinc-500 dark:text-zinc-400 uppercase mb-1 block">Address</label>
-          <Input name="address" value={formVals.address} onChange={e => setFormVals({...formVals, address: e.target.value})} placeholder="Your Residential Address" required className="bg-white dark:bg-zinc-900" />
+          <label className="text-xs font-bold text-surface-500 dark:text-surface-400 uppercase mb-1 block">Email</label>
+          <Input name="email" type="email" value={formVals.email} onChange={e => setFormVals({ ...formVals, email: e.target.value })} placeholder="Your Email" required className="h-11 rounded-xl bg-surface-50 dark:bg-surface-950" />
         </div>
-        
+
         <div>
-          <label className="text-xs font-bold text-zinc-500 dark:text-zinc-400 uppercase mb-1 block">Message</label>
-          <textarea 
-            name="message" 
-            className="w-full flex min-h-[80px] rounded-md border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 dark:text-white" 
-            placeholder="I am interested in viewing this property..." 
+          <label className="text-xs font-bold text-surface-500 dark:text-surface-400 uppercase mb-1 block">Phone Number</label>
+          <Input name="phone" value={formVals.phone} onChange={e => setFormVals({ ...formVals, phone: e.target.value })} placeholder="Your Phone Number" required className="h-11 rounded-xl bg-surface-50 dark:bg-surface-950" />
+        </div>
+
+        <div>
+          <label className="text-xs font-bold text-surface-500 dark:text-surface-400 uppercase mb-1 block">City / Address</label>
+          <Input name="address" value={formVals.address} onChange={e => setFormVals({ ...formVals, address: e.target.value })} placeholder="Your City or Address" required className="h-11 rounded-xl bg-surface-50 dark:bg-surface-950" />
+        </div>
+
+        <div>
+          <label className="text-xs font-bold text-surface-500 dark:text-surface-400 uppercase mb-1 block">Message</label>
+          <textarea
+            name="message"
+            className="w-full flex min-h-[84px] rounded-xl border border-surface-200 bg-surface-50 dark:border-surface-800 dark:bg-surface-950 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-600 dark:text-white"
+            placeholder="I am interested in viewing this property and checking documents..."
             required
-          ></textarea>
+          />
         </div>
 
-        <div className="flex gap-2">
-          <Button type="button" variant="outline" onClick={() => onCancel ? onCancel() : setIsOpen(false)} className="flex-1 bg-white dark:bg-zinc-900 dark:text-white dark:border-zinc-700 dark:hover:bg-zinc-800">
+        <div className="flex gap-2 pt-1">
+          <Button type="button" variant="outline" onClick={() => (onCancel ? onCancel() : setIsOpen(false))} className="flex-1 h-11 rounded-xl">
             Cancel
           </Button>
-          <Button type="submit" disabled={isSubmitting} className="flex-1 bg-amber-500 hover:bg-amber-600 text-white font-bold">
+          <Button type="submit" disabled={isSubmitting} className="flex-1 h-11 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-semibold">
             {isSubmitting ? 'Sending...' : 'Submit'}
           </Button>
         </div>

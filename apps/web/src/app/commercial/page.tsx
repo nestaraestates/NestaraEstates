@@ -36,7 +36,7 @@ export default async function CommercialPropertiesPage({
   let query = supabase
     .from('properties')
     .select(`
-      id, title, price, location, city, bhk, bathrooms, area_sqft, is_verified, purpose,
+      id, title, price, location, city, bhk, bathrooms, area_sqft, is_verified, verification_status, type, purpose,
       property_media ( url, media_type )
     `)
     .eq('property_type', 'COMMERCIAL')

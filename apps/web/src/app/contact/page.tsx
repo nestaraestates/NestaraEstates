@@ -1,20 +1,22 @@
 import type { Metadata } from 'next'
-import { Mail, Phone, MapPin, Send } from 'lucide-react'
+import { Mail, Phone, MapPin, MessageCircle, ShieldCheck, CalendarCheck } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
 import {
   ArchitecturalPanel,
   ArchitecturalSectionHeader,
 } from '@/components/design-system/ArchitecturalSurface'
+import { SITE_CONFIG, buildWhatsAppUrl } from '@/config/site'
+import { ContactMessageForm } from './ContactMessageForm'
 
 export const metadata: Metadata = {
-  title: 'Contact Us - Real Estate Support & Inquiries',
-  description: 'Get in touch with the Nestara Estates team. Reach us for property buying, selling, legal verification, or professional partnership questions.',
+  title: 'Contact Desk - Bengaluru Property Support & Site Visits',
+  description:
+    'Contact Nestara Estates in Bengaluru by phone, WhatsApp, or email for property verification, site visits, and listing assistance.',
   keywords: [
     'contact Nestara Estates',
-    'real estate support',
-    'property inquiries India',
-    'customer care'
+    'Bengaluru real estate support',
+    'book site visit Bengaluru',
+    'Nestara Estates phone WhatsApp',
   ],
   alternates: {
     canonical: '/contact',
@@ -23,94 +25,128 @@ export const metadata: Metadata = {
 
 export default function ContactPage() {
   return (
-    <div className="container mx-auto px-4 py-10 max-w-6xl space-y-12">
+    <div className="container mx-auto px-4 py-10 sm:py-14 max-w-6xl space-y-12">
       <ArchitecturalSectionHeader
-        eyebrow="Support & Advisory"
-        title="Get in Touch"
-        description="Have a question about a property, verification, or our services? Our team is here to help."
+        as="h1"
+        eyebrow="Bengaluru Advisory Desk"
+        title="Speak With Nestara Estates"
+        description="Reach our team directly via phone or WhatsApp for site visits, plot or villa document checks, and listing enquiries."
         align="center"
       />
 
       <div className="grid lg:grid-cols-3 gap-8">
-        {/* Contact Info */}
+        {/* Direct Contact Information */}
         <div className="lg:col-span-1 space-y-6">
-          <ArchitecturalPanel elevation="2" tone="dark" className="p-6 sm:p-8">
-            <h3 className="text-xl font-bold text-white mb-6">Contact Information</h3>
-            
-            <div className="space-y-6">
-              <div className="flex items-start gap-4">
-                <div className="bg-white dark:bg-zinc-900 p-3 rounded-full text-amber-600 shadow-sm">
+          <ArchitecturalPanel elevation="2" tone="dark" className="p-6 sm:p-8 space-y-6">
+            <h2 className="font-serif-display text-2xl font-semibold text-white">
+              Direct Contact
+            </h2>
+
+            <div className="space-y-5">
+              <div className="flex items-start gap-3.5">
+                <div className="bg-white/10 p-3 rounded-xl text-brass-300 shrink-0">
                   <Phone className="h-5 w-5" />
                 </div>
-                <div>
-                  <p className="text-sm font-bold text-zinc-400 uppercase tracking-wider mb-1">Phone / WhatsApp</p>
-                  <p className="text-white font-medium">+91 99011 17057<br/>+91 79967 74541</p>
+                <div className="min-w-0">
+                  <p className="text-[11px] font-bold text-surface-400 uppercase tracking-wider mb-1">
+                    Call Desk
+                  </p>
+                  <a
+                    href={SITE_CONFIG.contact.primaryPhoneHref}
+                    className="block text-white font-semibold hover:text-brass-300 transition-colors tabular-nums"
+                  >
+                    {SITE_CONFIG.contact.primaryPhone}
+                  </a>
+                  <a
+                    href={SITE_CONFIG.contact.secondaryPhoneHref}
+                    className="block text-sm text-surface-300 hover:text-white transition-colors mt-0.5 tabular-nums"
+                  >
+                    {SITE_CONFIG.contact.secondaryPhone} (Alternate)
+                  </a>
                 </div>
               </div>
 
-              <div className="flex items-start gap-4">
-                <div className="bg-white/10 p-3 rounded-full text-emerald-400">
+              <div className="flex items-start gap-3.5">
+                <div className="bg-white/10 p-3 rounded-xl text-brand-300 shrink-0">
+                  <MessageCircle className="h-5 w-5" />
+                </div>
+                <div className="min-w-0">
+                  <p className="text-[11px] font-bold text-surface-400 uppercase tracking-wider mb-1">
+                    WhatsApp
+                  </p>
+                  <a
+                    href={buildWhatsAppUrl()}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-white font-semibold hover:text-brand-300 transition-colors tabular-nums"
+                  >
+                    {SITE_CONFIG.contact.whatsappDisplay}
+                  </a>
+                </div>
+              </div>
+
+              <div className="flex items-start gap-3.5">
+                <div className="bg-white/10 p-3 rounded-xl text-brand-300 shrink-0">
                   <Mail className="h-5 w-5" />
                 </div>
-                <div>
-                  <p className="text-sm font-bold text-zinc-400 uppercase tracking-wider mb-1">Email</p>
-                  <p className="text-white font-medium">nestaraestates@gmail.com<br/>vineethbpawar@gmail.com</p>
+                <div className="min-w-0">
+                  <p className="text-[11px] font-bold text-surface-400 uppercase tracking-wider mb-1">
+                    Official Email
+                  </p>
+                  <a
+                    href={SITE_CONFIG.contact.emailHref}
+                    className="text-white font-medium hover:text-brand-300 transition-colors break-all"
+                  >
+                    {SITE_CONFIG.contact.email}
+                  </a>
                 </div>
               </div>
 
-              <div className="flex items-start gap-4">
-                <div className="bg-white/10 p-3 rounded-full text-emerald-400">
+              <div className="flex items-start gap-3.5">
+                <div className="bg-white/10 p-3 rounded-xl text-brass-300 shrink-0">
                   <MapPin className="h-5 w-5" />
                 </div>
                 <div>
-                  <p className="text-sm font-bold text-zinc-400 uppercase tracking-wider mb-1">Head Office</p>
+                  <p className="text-[11px] font-bold text-surface-400 uppercase tracking-wider mb-1">
+                    Service Region
+                  </p>
                   <p className="text-white font-medium">
-                    -
+                    {SITE_CONFIG.city}, {SITE_CONFIG.state}
                   </p>
                 </div>
               </div>
             </div>
+
+            <div className="pt-4 border-t border-white/10 space-y-3">
+              <div className="flex items-start gap-2 text-xs text-surface-300 leading-relaxed">
+                <ShieldCheck className="h-4 w-4 text-brass-300 shrink-0 mt-0.5" />
+                <span>{SITE_CONFIG.legal.reraNote}</span>
+              </div>
+              <a
+                href={buildWhatsAppUrl('Hello Nestara Estates, I would like to book a site visit in Bengaluru.')}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="block"
+              >
+                <Button className="w-full h-11 rounded-xl bg-brand-500 hover:bg-brand-400 text-white font-semibold">
+                  <CalendarCheck className="mr-2 h-4 w-4" />
+                  Book Site Visit on WhatsApp
+                </Button>
+              </a>
+            </div>
           </ArchitecturalPanel>
         </div>
 
-        {/* Contact Form */}
+        {/* Contact Form -> Opens Pre-filled WhatsApp or Email */}
         <div className="lg:col-span-2">
           <ArchitecturalPanel elevation="2" className="p-6 md:p-10">
-            <h2 className="text-2xl font-bold mb-6 text-zinc-900 dark:text-white">Send us a Message</h2>
-            <form className="space-y-6">
-              <div className="grid md:grid-cols-2 gap-4">
-                <div className="space-y-2">
-                  <label className="text-sm font-bold text-zinc-700 dark:text-zinc-300">Full Name</label>
-                  <Input placeholder="John Doe" className="bg-zinc-50 dark:bg-zinc-900" />
-                </div>
-                <div className="space-y-2">
-                  <label className="text-sm font-bold text-zinc-700 dark:text-zinc-300">Phone Number</label>
-                  <Input placeholder="+91 90000 00000" className="bg-zinc-50 dark:bg-zinc-900" />
-                </div>
-              </div>
-
-              <div className="space-y-2">
-                <label className="text-sm font-bold text-zinc-700 dark:text-zinc-300">Email Address</label>
-                <Input type="email" placeholder="john@example.com" className="bg-zinc-50 dark:bg-zinc-900" />
-              </div>
-
-              <div className="space-y-2">
-                <label className="text-sm font-bold text-zinc-700 dark:text-zinc-300">Subject</label>
-                <Input placeholder="How can we help you?" className="bg-zinc-50 dark:bg-zinc-900" />
-              </div>
-
-              <div className="space-y-2">
-                <label className="text-sm font-bold text-zinc-700 dark:text-zinc-300">Message</label>
-                <textarea 
-                  className="w-full min-h-[150px] rounded-md border border-zinc-200 bg-zinc-50 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 dark:border-zinc-800 dark:bg-zinc-900 dark:text-white"
-                  placeholder="Type your message here..."
-                ></textarea>
-              </div>
-
-              <Button className="w-full md:w-auto bg-brand-600 hover:bg-brand-700 text-white font-bold px-8 h-12 rounded-xl">
-                <Send className="mr-2 h-4 w-4" /> Send Message
-              </Button>
-            </form>
+            <h2 className="font-serif-display text-2xl sm:text-3xl font-semibold mb-2 text-surface-900 dark:text-white">
+              Send an Enquiry
+            </h2>
+            <p className="text-sm text-surface-600 dark:text-surface-400 mb-6">
+              Share your locality preference and budget — sends directly via WhatsApp or your email app without requiring login.
+            </p>
+            <ContactMessageForm />
           </ArchitecturalPanel>
         </div>
       </div>

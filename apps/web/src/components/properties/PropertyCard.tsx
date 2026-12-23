@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { MapPin, BedDouble, Bath, Square, ShieldCheck, ShieldAlert } from 'lucide-react'
+import { MapPin, BedDouble, Bath, Square, ShieldCheck, Clock, Compass } from 'lucide-react'
 import { Card, CardContent, CardFooter } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { FavoriteButton } from './FavoriteButton'
@@ -18,7 +18,22 @@ interface PropertyCardProps {
   imageUrl: string
   isVerified: boolean
   purpose: 'BUY' | 'RENT'
+  propertyType?: string | null
+  verificationStatus?: string | null
   isFavorited?: boolean
+}
+
+function formatLandOrArea(areaSqft: number, isLand: boolean): string {
+  if (!areaSqft || areaSqft <= 0) return 'Area on request'
+  if (isLand && areaSqft >= 43560) {
+    const acres = areaSqft / 43560
+    return `${acres.toLocaleString('en-IN', { maximumFractionDigits: 2 })} Acres`
+  }
+  if (isLand && areaSqft >= 2178) {
+    const guntas = areaSqft / 1089
+    return `${areaSqft.toLocaleString('en-IN')} sqft (${guntas.toFixed(1)} Guntas)`
+  }
+  return `${areaSqft.toLocaleString('en-IN')} sq.ft`
 }
 
 export function PropertyCard({
@@ -33,6 +48,8 @@ export function PropertyCard({
   imageUrl,
   isVerified,
   purpose,
+  propertyType,
+  verificationStatus,
   isFavorited = false,
 }: PropertyCardProps) {
   const displayLocation = location.includes('|') ? location.split('|')[1].trim() : location.trim()
@@ -42,11 +59,51 @@ export function PropertyCard({
       ? displayLocation
       : `${displayLocation}, ${cleanCity}`
 
-  const formattedPrice = formatIndianCurrencyShort(price)
+  const formattedPrice = price > 0 ? formatIndianCurrencyShort(price) : 'Price on Request'
+  const normalizedType = (propertyType || '').toUpperCase()
+  const isLandOrPlot =
+    normalizedType === 'PLOT' || (bhk === 0 && bathrooms === 0 && normalizedType !== 'APARTMENT')
+
+  const typeLabel =
+    normalizedType === 'PLOT'
+      ? 'Plot / Land'
+      : normalizedType === 'VILLA'
+        ? 'Villa'
+        : normalizedType === 'INDEPENDENT_HOUSE'
+          ? 'Independent House'
+          : normalizedType === 'COMMERCIAL'
+            ? 'Commercial'
+            : normalizedType === 'APARTMENT'
+              ? 'Apartment'
+              : isLandOrPlot
+                ? 'Plot / Land'
+                : 'Property'
+
+  const pricePerSqft =
+    price > 0 && area > 0 ? Math.round(price / area).toLocaleString('en-IN') : null
+
+  const verifiedFlag = isVerified || verificationStatus === 'VERIFIED'
+
+  // Build clean non-zero spec pills so 0 BHK / 0 Bath / 0 sqft never look broken
+  const specs: { label: string; icon: typeof BedDouble }[] = []
+  if (isLandOrPlot) {
+    specs.push({ label: typeLabel, icon: Compass })
+    specs.push({ label: formatLandOrArea(area, true), icon: Square })
+    if (pricePerSqft) {
+      specs.push({ label: `₹${pricePerSqft}/sqft`, icon: MapPin })
+    }
+  } else {
+    if (bhk > 0) specs.push({ label: `${bhk} BHK`, icon: BedDouble })
+    if (bathrooms > 0) specs.push({ label: `${bathrooms} Bath`, icon: Bath })
+    if (area > 0) specs.push({ label: `${area.toLocaleString('en-IN')} sq.ft`, icon: Square })
+    if (specs.length === 0) {
+      specs.push({ label: typeLabel, icon: Compass })
+    }
+  }
 
   return (
-    <Card className="group flex flex-col overflow-hidden rounded-2xl border border-surface-200/90 bg-white arch-elevation-1 arch-transition hover:arch-elevation-3 hover:-translate-y-1 hover:border-brand-300/70 dark:border-surface-800 dark:bg-surface-900 dark:hover:border-brand-700/60 relative">
-      {/* Layered Architectural Image Frame */}
+    <Card className="group flex flex-col overflow-hidden rounded-2xl border border-surface-200 bg-white arch-elevation-1 arch-transition hover:arch-elevation-3 hover:-translate-y-0.5 hover:border-brand-300 dark:border-surface-800 dark:bg-surface-900 dark:hover:border-brand-700 relative">
+      {/* 4:3 Image Frame */}
       <div className="relative aspect-[4/3] w-full overflow-hidden bg-surface-100 dark:bg-surface-800">
         <img
           src={imageUrl}
@@ -56,74 +113,91 @@ export function PropertyCard({
           className="h-full w-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-105"
         />
 
-        {/* Subtle Top/Bottom Architectural Contrast Vignettes */}
-        <div className="pointer-events-none absolute inset-x-0 top-0 h-16 bg-gradient-to-b from-black/35 to-transparent" />
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-black/45 via-black/10 to-transparent opacity-80 group-hover:opacity-100 transition-opacity duration-300" />
+        <div className="pointer-events-none absolute inset-x-0 top-0 h-14 bg-gradient-to-b from-black/40 to-transparent" />
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-black/60 via-black/15 to-transparent" />
 
-        {/* Actions Overlay */}
+        {/* Favorite & Compare */}
         <div className="absolute right-3 top-3 flex flex-col gap-2 z-10">
           <FavoriteButton propertyId={id} initiallyFavorited={isFavorited} />
           <CompareToggleButton propertyId={id} />
         </div>
 
-        {/* Purpose Badge */}
-        <div className="absolute left-3 top-3 flex flex-col gap-2 z-10">
-          <span className="rounded-full border border-white/20 bg-surface-900/80 px-3 py-1 text-[11px] font-bold tracking-wider text-white backdrop-blur-md shadow-sm">
-            FOR {purpose}
+        {/* Purpose & Type */}
+        <div className="absolute left-3 top-3 flex flex-wrap items-center gap-1.5 z-10">
+          <span className="rounded-full bg-surface-900/85 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-white backdrop-blur-md">
+            For {purpose}
           </span>
+          {propertyType && (
+            <span className="rounded-full bg-white/90 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-surface-900 backdrop-blur-md">
+              {typeLabel}
+            </span>
+          )}
         </div>
 
-        {/* Bottom Location Quick-Chip on Image */}
+        {/* Location Chip */}
         <div className="pointer-events-none absolute bottom-2.5 left-3 right-3 z-10 flex items-center justify-between gap-2">
-          <span className="inline-flex items-center gap-1 rounded-full bg-black/55 px-2.5 py-1 text-[11px] font-medium text-white/95 backdrop-blur-md truncate max-w-[85%]">
-            <MapPin className="h-3 w-3 shrink-0 text-brand-400" />
+          <span className="inline-flex items-center gap-1 rounded-full bg-black/60 px-2.5 py-1 text-[11px] font-medium text-white backdrop-blur-md truncate max-w-[92%]">
+            <MapPin className="h-3 w-3 shrink-0 text-brass-300" />
             <span className="truncate">{finalLocationText}</span>
           </span>
         </div>
       </div>
 
-      <CardContent className="flex flex-1 flex-col p-5">
-        <div className="flex items-start justify-between mb-2.5 gap-2">
-          <div className="text-2xl font-black text-brand-600 dark:text-brand-400 tracking-tight tabular-nums">
-            {formattedPrice}
-            {purpose === 'RENT' && (
-              <span className="text-sm font-medium text-surface-500 dark:text-surface-400"> / mo</span>
+      <CardContent className="flex flex-1 flex-col p-4 sm:p-5">
+        <div className="flex items-start justify-between mb-2 gap-2">
+          <div>
+            <div className="text-xl sm:text-2xl font-bold text-brand-700 dark:text-brand-300 tracking-tight tabular-nums">
+              {formattedPrice}
+              {purpose === 'RENT' && price > 0 && (
+                <span className="text-xs font-medium text-surface-500"> / mo</span>
+              )}
+            </div>
+            {!isLandOrPlot && pricePerSqft && (
+              <p className="text-[11px] font-medium text-surface-500 tabular-nums">
+                ₹{pricePerSqft} / sq.ft
+              </p>
             )}
           </div>
-          {isVerified ? (
-            <span className="flex items-center gap-1 text-[10px] font-bold uppercase text-brand-700 bg-brand-50 px-2.5 py-1 rounded-full border border-brand-200 dark:bg-brand-950/60 dark:text-brand-300 dark:border-brand-800 shrink-0">
+
+          {verifiedFlag ? (
+            <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wide text-brand-700 bg-brand-50 px-2.5 py-1 rounded-full border border-brand-200 dark:bg-brand-950/60 dark:text-brand-300 dark:border-brand-800 shrink-0">
               <ShieldCheck className="h-3.5 w-3.5" /> Verified
             </span>
           ) : (
-            <span className="flex items-center gap-1 text-[10px] font-bold uppercase text-surface-600 bg-surface-100 px-2.5 py-1 rounded-full border border-surface-200 dark:bg-surface-800 dark:text-surface-400 dark:border-surface-700 shrink-0">
-              <ShieldAlert className="h-3.5 w-3.5" /> Unverified
+            <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wide text-brass-700 bg-brass-50 px-2.5 py-1 rounded-full border border-brass-200 dark:bg-brass-700/20 dark:text-brass-300 dark:border-brass-600/40 shrink-0">
+              <Clock className="h-3.5 w-3.5" /> Pending
             </span>
           )}
         </div>
 
-        <h3 className="mb-4 line-clamp-1 text-lg font-bold text-surface-900 dark:text-white leading-tight group-hover:text-brand-600 dark:group-hover:text-brand-400 transition-colors">
+        <h3 className="mb-3 line-clamp-2 text-base font-bold text-surface-900 dark:text-white leading-snug group-hover:text-brand-700 dark:group-hover:text-brand-300 transition-colors">
           {title}
         </h3>
 
-        <div className="mt-auto grid grid-cols-3 gap-2 border-t border-surface-100 pt-4 text-xs font-semibold text-surface-600 dark:border-surface-800 dark:text-surface-400">
-          <div className="flex flex-col items-center justify-center gap-1 rounded-xl bg-surface-50 py-2 dark:bg-surface-800/60 border border-surface-100 dark:border-surface-800">
-            <BedDouble className="h-4 w-4 text-brand-500" />
-            <span className="tabular-nums">{bhk} BHK</span>
-          </div>
-          <div className="flex flex-col items-center justify-center gap-1 rounded-xl bg-surface-50 py-2 dark:bg-surface-800/60 border border-surface-100 dark:border-surface-800">
-            <Bath className="h-4 w-4 text-brand-500" />
-            <span className="tabular-nums">{bathrooms} Bath</span>
-          </div>
-          <div className="flex flex-col items-center justify-center gap-1 rounded-xl bg-surface-50 py-2 dark:bg-surface-800/60 border border-surface-100 dark:border-surface-800">
-            <Square className="h-4 w-4 text-brand-500" />
-            <span className="tabular-nums">{area} sqft</span>
-          </div>
+        <div
+          className={`mt-auto grid gap-2 border-t border-surface-100 pt-3.5 text-xs font-semibold text-surface-700 dark:border-surface-800 dark:text-surface-300 ${
+            specs.length === 1
+              ? 'grid-cols-1'
+              : specs.length === 2
+                ? 'grid-cols-2'
+                : 'grid-cols-3'
+          }`}
+        >
+          {specs.map((spec) => (
+            <div
+              key={spec.label}
+              className="flex flex-col items-center justify-center gap-1 rounded-xl bg-surface-50 py-2 px-1.5 text-center dark:bg-surface-800/60 border border-surface-200/70 dark:border-surface-800"
+            >
+              <spec.icon className="h-3.5 w-3.5 text-brand-600 dark:text-brand-400 shrink-0" />
+              <span className="tabular-nums truncate max-w-full">{spec.label}</span>
+            </div>
+          ))}
         </div>
       </CardContent>
 
-      <CardFooter className="p-5 pt-0 bg-transparent border-t-0">
+      <CardFooter className="p-4 sm:p-5 pt-0 bg-transparent border-t-0">
         <Link href={`/property/${id}`} className="w-full">
-          <Button className="w-full bg-brand-600 hover:bg-brand-700 text-white font-bold h-11 text-sm rounded-xl arch-transition shadow-sm dark:bg-brand-500 dark:hover:bg-brand-600">
+          <Button className="w-full bg-brand-600 hover:bg-brand-700 text-white font-semibold h-11 text-sm rounded-xl arch-transition shadow-sm">
             View Details
           </Button>
         </Link>

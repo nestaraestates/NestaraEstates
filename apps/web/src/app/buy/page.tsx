@@ -47,7 +47,7 @@ export default async function BuyPropertiesPage({
         radius_km: radius,
       })
       .select(
-        'id, title, price, location, city, bhk, bathrooms, area_sqft, is_verified, purpose, property_media(url, media_type)'
+        'id, title, price, location, city, bhk, bathrooms, area_sqft, is_verified, verification_status, type, purpose, property_media(url, media_type)'
       )
       .eq('purpose', 'BUY')
       .neq('verification_status', 'REJECTED')
@@ -55,7 +55,7 @@ export default async function BuyPropertiesPage({
     query = supabase
       .from('properties')
       .select(
-        'id, title, price, location, city, bhk, bathrooms, area_sqft, is_verified, purpose, property_media(url, media_type)'
+        'id, title, price, location, city, bhk, bathrooms, area_sqft, is_verified, verification_status, type, purpose, property_media(url, media_type)'
       )
       .eq('purpose', 'BUY')
       .eq('status', 'AVAILABLE')

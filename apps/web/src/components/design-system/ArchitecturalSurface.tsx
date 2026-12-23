@@ -25,9 +25,9 @@ const TONE_CLASSES: Record<SurfaceTone, string> = {
   light:
     'bg-white border border-surface-200/90 text-surface-900 dark:bg-surface-900 dark:border-surface-800 dark:text-white',
   dark:
-    'bg-[#0a1320] border border-white/12 text-white arch-rim-top',
+    'bg-surface-900 border border-white/12 text-white arch-rim-top',
   glass:
-    'arch-glass border border-white/25 text-surface-900 dark:arch-glass-dark dark:border-white/12 dark:text-white arch-rim-top',
+    'arch-glass border border-surface-200/70 text-surface-900 dark:arch-glass-dark dark:border-white/12 dark:text-white arch-rim-top',
 }
 
 /**
@@ -69,7 +69,7 @@ interface PerspectiveTiltCardProps {
 export function PerspectiveTiltCard({
   children,
   className,
-  maxTiltDeg = 4.5,
+  maxTiltDeg = 3.5,
   glowOnHover = true,
 }: PerspectiveTiltCardProps) {
   const prefersReduced = useReducedMotion()
@@ -137,6 +137,7 @@ interface ArchitecturalSectionHeaderProps {
   description?: string
   tone?: 'light' | 'dark'
   align?: 'left' | 'center'
+  as?: 'h1' | 'h2'
   className?: string
 }
 
@@ -146,8 +147,10 @@ export function ArchitecturalSectionHeader({
   description,
   tone = 'light',
   align = 'left',
+  as = 'h2',
   className,
 }: ArchitecturalSectionHeaderProps) {
+  const HeadingTag = as
   return (
     <div
       className={cn(
@@ -158,27 +161,27 @@ export function ArchitecturalSectionHeader({
     >
       <span
         className={cn(
-          'inline-flex items-center gap-2 rounded-full px-3.5 py-1 text-xs font-bold uppercase tracking-wider mb-3 border',
+          'inline-flex items-center gap-2 rounded-full px-3.5 py-1 text-[11px] font-bold uppercase tracking-[0.14em] mb-3 border',
           tone === 'dark'
-            ? 'border-brand-500/30 bg-brand-500/10 text-brand-400'
-            : 'border-brand-200 bg-brand-50 text-brand-700 dark:border-brand-800 dark:bg-brand-950/50 dark:text-brand-400'
+            ? 'border-brass-400/35 bg-brass-500/10 text-brass-300'
+            : 'border-brass-300/70 bg-brass-50 text-brass-700 dark:border-brass-600/40 dark:bg-brass-700/20 dark:text-brass-300'
         )}
       >
         {eyebrow}
       </span>
-      <h2
+      <HeadingTag
         className={cn(
-          'text-2xl sm:text-3xl lg:text-4xl font-black tracking-tight',
+          'font-serif-display text-2xl sm:text-3xl lg:text-4xl font-semibold tracking-tight leading-[1.15]',
           tone === 'dark' ? 'text-white' : 'text-surface-900 dark:text-white'
         )}
       >
         {title}
-      </h2>
+      </HeadingTag>
       {description && (
         <p
           className={cn(
-            'mt-3 text-base sm:text-lg leading-relaxed',
-            tone === 'dark' ? 'text-zinc-400' : 'text-surface-600 dark:text-surface-400'
+            'mt-3 text-base sm:text-[17px] leading-relaxed',
+            tone === 'dark' ? 'text-zinc-300' : 'text-surface-600 dark:text-surface-400'
           )}
         >
           {description}

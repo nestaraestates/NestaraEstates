@@ -150,7 +150,7 @@ export function PropertyGallery({
           <div className="grid grid-cols-1 md:grid-cols-4 md:grid-rows-2 gap-4 h-[360px] md:h-[480px]">
             {/* Main Showcase Frame */}
             <div
-              className={`h-full min-h-0 rounded-2xl overflow-hidden relative group cursor-pointer border border-surface-200/80 dark:border-surface-800 bg-surface-950 arch-elevation-2 ${
+              className={`h-full min-h-0 rounded-2xl overflow-hidden relative group cursor-pointer border border-surface-200/80 dark:border-surface-800 bg-surface-100 dark:bg-surface-800 arch-elevation-2 ${
                 activeImages.length > 1 ? 'md:col-span-3 md:row-span-2' : 'md:col-span-4 md:row-span-2'
               }`}
               onClick={() => openLightbox(0)}
@@ -173,13 +173,12 @@ export function PropertyGallery({
             {activeImages.length > 1 && (
               <>
                 <div
-                  className="hidden md:block h-full min-h-0 rounded-2xl overflow-hidden relative group cursor-pointer border border-surface-200/80 dark:border-surface-800 bg-surface-950 arch-elevation-1"
+                  className="hidden md:block h-full min-h-0 rounded-2xl overflow-hidden relative group cursor-pointer border border-surface-200/80 dark:border-surface-800 bg-surface-100 dark:bg-surface-800 arch-elevation-1"
                   onClick={() => openLightbox(1)}
                 >
                   <img
                     src={activeImages[1]}
                     alt="Property view 2"
-                    loading="lazy"
                     decoding="async"
                     className="w-full h-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-105"
                   />

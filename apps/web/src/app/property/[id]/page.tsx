@@ -19,6 +19,13 @@ import {
   Building2,
   CheckCircle2,
   XCircle,
+  Clock,
+  Phone,
+  MessageCircle,
+  CalendarCheck,
+  Compass,
+  FileCheck2,
+  ChevronRight,
 } from 'lucide-react'
 import { FavoriteButton } from '@/components/properties/FavoriteButton'
 import { ShareButton } from '@/components/properties/ShareButton'
@@ -30,6 +37,7 @@ import {
   ArchitecturalPanel,
   ArchitecturalSectionHeader,
 } from '@/components/design-system/ArchitecturalSurface'
+import { SITE_CONFIG, buildWhatsAppUrl } from '@/config/site'
 
 interface PropertyMediaRow {
   url: string
@@ -61,9 +69,7 @@ export async function generateMetadata({
     (property.property_media as PropertyMediaRow[] | null)?.filter(
       (m) => m.media_type === 'IMAGE'
     ) || []
-  const imageUrl =
-    publicImages[0]?.url ||
-    'https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&q=80&w=2075'
+  const imageUrl = publicImages[0]?.url || '/showcase/build-4-final.webp'
   const displayLocation = property.location.includes('|')
     ? property.location.split('|')[1].trim()
     : property.location.trim()
@@ -76,7 +82,7 @@ export async function generateMetadata({
   const title = `${property.title} in ${finalLocation} | Nestara Estates`
   const description =
     property.description?.substring(0, 160) ||
-    `Verified property in ${finalLocation}. Check out this amazing real estate opportunity on Nestara Estates.`
+    `Property in ${finalLocation}. Check specifications, verification status, and direct contact on Nestara Estates.`
 
   return {
     title,
@@ -133,7 +139,7 @@ export default async function PropertyDetailPage({
   const relatedPromise = supabase
     .from('properties')
     .select(
-      'id, title, price, location, city, bhk, bathrooms, area_sqft, is_verified, purpose, property_media(url, media_type)'
+      'id, title, price, location, city, bhk, bathrooms, area_sqft, is_verified, verification_status, type, purpose, property_media(url, media_type)'
     )
     .eq('status', 'AVAILABLE')
     .eq('verification_status', 'VERIFIED')
@@ -171,16 +177,15 @@ export default async function PropertyDetailPage({
   const { data: relatedProperties } = await relatedPromise
 
   const isOwner = user?.id === property.owner_id
-  const formattedPrice = formatIndianCurrencyShort(property.price)
+  const formattedPrice =
+    property.price > 0 ? formatIndianCurrencyShort(property.price) : 'Price on Request'
 
   const mediaRows = (property.property_media as PropertyMediaRow[] | null) || []
   const publicImages = mediaRows.filter((m) => m.media_type === 'IMAGE')
   const floorplans = mediaRows.filter((m) => m.media_type === 'FLOORPLAN')
   const videos = mediaRows.filter((m) => m.media_type === 'VIDEO')
 
-  const defaultImage =
-    publicImages[0]?.url ||
-    'https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&q=80&w=2075'
+  const defaultImage = publicImages[0]?.url || '/showcase/build-4-final.webp'
 
   const displayLocation = property.location.includes('|')
     ? property.location.split('|')[1].trim()
@@ -193,42 +198,130 @@ export default async function PropertyDetailPage({
       : `${displayLocation}, ${cleanCity}`
 
   const amenitiesList: string[] = Array.isArray(property.amenities) ? property.amenities : []
+  const isVerifiedFlag =
+    Boolean(property.is_verified) || property.verification_status === 'VERIFIED'
+
+  const normalizedType = String(property.type || '').toUpperCase()
+  const isLandOrPlot =
+    normalizedType === 'PLOT' ||
+    ((!property.bhk || property.bhk === 0) &&
+      (!property.bathrooms || property.bathrooms === 0) &&
+      normalizedType !== 'APARTMENT')
+
+  const areaSqft = Number(property.area_sqft) || 0
+  const pricePerSqft =
+    property.price > 0 && areaSqft > 0
+      ? `₹${Math.round(property.price / areaSqft).toLocaleString('en-IN')} / sq.ft`
+      : null
+
+  const acresText =
+    areaSqft >= 43560
+      ? `${(areaSqft / 43560).toLocaleString('en-IN', { maximumFractionDigits: 2 })} Acres`
+      : areaSqft >= 1089
+        ? `${(areaSqft / 1089).toFixed(1)} Guntas`
+        : null
+
+  // Smart spec cards — avoid showing 0 BHK / 0 Bath / 0 sqft awkwardly
+  const specCards = isLandOrPlot
+    ? [
+        { label: 'Category', value: normalizedType === 'PLOT' ? 'Plot / Land' : String(property.type || 'Plot'), icon: Compass },
+        {
+          label: 'Total Area',
+          value: areaSqft > 0 ? `${areaSqft.toLocaleString('en-IN')} sq.ft` : 'On Request',
+          sub: acresText || undefined,
+          icon: Square,
+        },
+        { label: 'Rate', value: pricePerSqft || 'On Request', icon: Building2 },
+        { label: 'Verification', value: isVerifiedFlag ? 'Verified' : 'Pending', icon: ShieldCheck },
+      ]
+    : [
+        {
+          label: 'Bedrooms',
+          value: property.bhk && property.bhk > 0 ? `${property.bhk} BHK` : 'Details on call',
+          icon: BedDouble,
+        },
+        {
+          label: 'Bathrooms',
+          value: property.bathrooms && property.bathrooms > 0 ? `${property.bathrooms}` : 'Details on call',
+          icon: Bath,
+        },
+        {
+          label: 'Super Area',
+          value: areaSqft > 0 ? `${areaSqft.toLocaleString('en-IN')} sq.ft` : 'On Request',
+          sub: pricePerSqft || undefined,
+          icon: Square,
+        },
+        { label: 'Property Type', value: String(property.type || 'Residential'), icon: Building2 },
+      ]
+
+  const whatsappPropertyUrl = buildWhatsAppUrl(
+    `Hello Nestara Estates, I am interested in "${property.title}" (${finalLocationText}) priced at ${formattedPrice}. Please share documents and visit slots.`
+  )
+  const visitPropertyUrl = buildWhatsAppUrl(
+    `Hello Nestara Estates, I would like to book a site visit for "${property.title}" in ${finalLocationText}.`
+  )
 
   return (
     <div className="min-h-screen bg-surface-50 dark:bg-surface-950">
-      {/* Architectural Property Hero Band */}
-      <div className="border-b border-surface-200/80 dark:border-surface-800/80 bg-white/90 dark:bg-surface-900/60 backdrop-blur-sm">
-        <div className="container mx-auto px-4 py-8 max-w-7xl">
-          <FadeIn delay={0.05}>
+      {/* Editorial Property Header Band */}
+      <div className="border-b border-surface-200 dark:border-surface-800 bg-white dark:bg-surface-900/70">
+        <div className="container mx-auto px-4 py-6 sm:py-8 max-w-7xl">
+          {/* Breadcrumb */}
+          <nav aria-label="Breadcrumb" className="mb-4 flex items-center gap-1.5 text-xs text-surface-500">
+            <Link href="/" className="hover:text-brand-600">Home</Link>
+            <ChevronRight className="h-3.5 w-3.5" />
+            <Link href={property.purpose === 'RENT' ? '/rent' : '/buy'} className="hover:text-brand-600">
+              {property.purpose === 'RENT' ? 'Rent' : 'Buy'}
+            </Link>
+            <ChevronRight className="h-3.5 w-3.5" />
+            <span className="truncate font-medium text-surface-700 dark:text-surface-300">
+              {finalLocationText}
+            </span>
+          </nav>
+
+          <FadeIn delay={0.04}>
             <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-5">
-              <div className="space-y-3">
+              <div className="space-y-2.5">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="inline-flex items-center rounded-full bg-brand-50 dark:bg-brand-950/60 px-3 py-1 text-xs font-bold text-brand-700 dark:text-brand-300 border border-brand-200 dark:border-brand-800">
+                  <span className="inline-flex items-center rounded-full bg-surface-900 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-white">
                     FOR {property.purpose}
                   </span>
-                  <span className="inline-flex items-center rounded-full bg-surface-100 dark:bg-surface-800 px-3 py-1 text-xs font-bold text-surface-700 dark:text-surface-300 border border-surface-200 dark:border-surface-700">
+                  <span className="inline-flex items-center rounded-full bg-surface-100 dark:bg-surface-800 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-surface-700 dark:text-surface-200 border border-surface-200 dark:border-surface-700">
                     {property.type}
                   </span>
-                  {property.is_verified && (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 dark:bg-emerald-950/60 px-3 py-1 text-xs font-bold text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
-                      <ShieldCheck className="h-3.5 w-3.5" /> VERIFIED
+                  {isVerifiedFlag ? (
+                    <span className="inline-flex items-center gap-1 rounded-full bg-brand-50 dark:bg-brand-950/60 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-brand-700 dark:text-brand-300 border border-brand-200 dark:border-brand-800">
+                      <ShieldCheck className="h-3.5 w-3.5" /> Verified
+                    </span>
+                  ) : (
+                    <span className="inline-flex items-center gap-1 rounded-full bg-brass-50 dark:bg-brass-700/20 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-brass-700 dark:text-brass-300 border border-brass-200 dark:border-brass-600/40">
+                      <Clock className="h-3.5 w-3.5" /> Verification Pending
                     </span>
                   )}
                 </div>
-                <h1 className="text-2xl sm:text-3xl lg:text-4xl font-black tracking-tight text-surface-900 dark:text-white">
+
+                <h1 className="font-serif-display text-2xl sm:text-4xl font-semibold tracking-tight text-surface-900 dark:text-white leading-[1.12]">
                   {property.title}
                 </h1>
+
                 <div className="flex items-center text-sm sm:text-base font-medium text-surface-600 dark:text-surface-400">
-                  <MapPin className="h-4 w-4 mr-1.5 text-brand-500 shrink-0" />
+                  <MapPin className="h-4 w-4 mr-1.5 text-brand-600 shrink-0" />
                   <span>{finalLocationText}</span>
                 </div>
               </div>
 
-              <div className="flex flex-col items-start md:items-end gap-3 shrink-0">
-                <div className="text-3xl sm:text-4xl font-black text-brand-600 dark:text-brand-400 tracking-tight tabular-nums">
-                  {formattedPrice}{' '}
-                  {property.purpose === 'RENT' && (
-                    <span className="text-lg font-medium text-surface-500">/ mo</span>
+              <div className="flex flex-col items-start md:items-end gap-2.5 shrink-0">
+                <div>
+                  <div className="text-3xl sm:text-4xl font-bold text-brand-700 dark:text-brand-300 tracking-tight tabular-nums">
+                    {formattedPrice}{' '}
+                    {property.purpose === 'RENT' && property.price > 0 && (
+                      <span className="text-base font-medium text-surface-500">/ mo</span>
+                    )}
+                  </div>
+                  {pricePerSqft && (
+                    <p className="text-xs font-medium text-surface-500 md:text-right tabular-nums">
+                      {pricePerSqft}{acresText ? ` · ${acresText}` : ''}
+                    </p>
                   )}
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
@@ -242,8 +335,8 @@ export default async function PropertyDetailPage({
       </div>
 
       <div className="container mx-auto px-4 py-8 max-w-7xl">
-        {/* Gallery / Real Floorplan / Video Assets */}
-        <FadeIn delay={0.12}>
+        {/* Gallery / Floorplan / Video Assets */}
+        <FadeIn delay={0.1}>
           <PropertyGallery
             media={publicImages}
             defaultImage={defaultImage}
@@ -253,27 +346,25 @@ export default async function PropertyDetailPage({
         </FadeIn>
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-          <div className="lg:col-span-2 space-y-10">
-            {/* Architectural Specifications Grid */}
+          <div className="lg:col-span-2 space-y-8">
+            {/* Specifications Grid */}
             <ArchitecturalReveal>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3.5">
-                {[
-                  { label: 'Bedrooms', value: `${property.bhk ?? 0} BHK`, icon: BedDouble },
-                  { label: 'Bathrooms', value: `${property.bathrooms ?? 0}`, icon: Bath },
-                  { label: 'Super Area', value: `${property.area_sqft ?? 0} sq.ft`, icon: Square },
-                  { label: 'Property Type', value: String(property.type), icon: Building2 },
-                ].map((spec) => (
-                  <ArchitecturalPanel key={spec.label} elevation="1" className="p-4 flex items-center gap-3">
-                    <div className="p-2.5 bg-brand-50 dark:bg-brand-950/50 rounded-xl text-brand-600 dark:text-brand-400 shrink-0">
+                {specCards.map((spec) => (
+                  <ArchitecturalPanel key={spec.label} elevation="1" className="p-4 flex items-start gap-3">
+                    <div className="p-2.5 bg-brand-50 dark:bg-brand-950/50 rounded-xl text-brand-700 dark:text-brand-300 shrink-0">
                       <spec.icon className="h-5 w-5" />
                     </div>
                     <div className="min-w-0">
                       <p className="text-[11px] font-bold uppercase tracking-wider text-surface-500">
                         {spec.label}
                       </p>
-                      <p className="font-bold text-surface-900 dark:text-white truncate tabular-nums">
+                      <p className="font-bold text-sm sm:text-base text-surface-900 dark:text-white truncate tabular-nums">
                         {spec.value}
                       </p>
+                      {spec.sub && (
+                        <p className="text-[11px] text-surface-500 truncate tabular-nums">{spec.sub}</p>
+                      )}
                     </div>
                   </ArchitecturalPanel>
                 ))}
@@ -284,20 +375,20 @@ export default async function PropertyDetailPage({
             <ArchitecturalReveal>
               <ArchitecturalPanel elevation="1" className="p-6 space-y-6">
                 <div>
-                  <h2 className="text-xl font-extrabold text-surface-900 dark:text-white mb-3">
-                    Architectural Overview & Description
+                  <h2 className="font-serif-display text-2xl font-semibold text-surface-900 dark:text-white mb-3">
+                    Property Overview
                   </h2>
-                  <p className="text-surface-600 dark:text-surface-400 leading-relaxed whitespace-pre-wrap">
+                  <p className="text-surface-700 dark:text-surface-300 leading-relaxed whitespace-pre-wrap text-sm sm:text-base">
                     {property.description
                       ? property.description
-                      : 'No description provided by the seller.'}
+                      : 'Detailed site notes, road access, and document copies are available on call or WhatsApp.'}
                   </p>
                 </div>
 
                 {amenitiesList.length > 0 && (
                   <div className="pt-5 border-t border-surface-100 dark:border-surface-800">
                     <h3 className="text-xs font-bold uppercase tracking-wider text-surface-500 mb-3">
-                      Amenities & Features
+                      Amenities &amp; Features
                     </h3>
                     <div className="flex flex-wrap gap-2">
                       {amenitiesList.map((amenity) => (
@@ -314,46 +405,43 @@ export default async function PropertyDetailPage({
               </ArchitecturalPanel>
             </ArchitecturalReveal>
 
-            {/* Interactive 3D Architectural Massing & Cutaway Spatial Study */}
-            <ArchitecturalReveal>
-              <PropertySpatialStudy
-                title={property.title}
-                propertyType={property.type ?? null}
-                bhk={property.bhk ?? null}
-                areaSqft={property.area_sqft ?? null}
-                hasFloorplanAsset={floorplans.length > 0}
-              />
-            </ArchitecturalReveal>
-
-            {/* Verification Trust Panel */}
+            {/* Verification Trust Panel & Document Checklist */}
             <ArchitecturalReveal>
               <ArchitecturalPanel
                 elevation="1"
-                className={`p-6 ${
-                  property.is_verified
-                    ? 'bg-emerald-50/70 dark:bg-emerald-950/20 border-emerald-200 dark:border-emerald-900'
-                    : 'bg-brand-50/60 dark:bg-brand-950/20 border-brand-200 dark:border-brand-900'
+                className={`p-6 space-y-5 ${
+                  isVerifiedFlag
+                    ? 'bg-brand-50/70 dark:bg-brand-950/20 border-brand-200 dark:border-brand-800'
+                    : 'bg-brass-50/70 dark:bg-brass-700/15 border-brass-200 dark:border-brass-600/40'
                 }`}
               >
-                <h3
-                  className={`text-xl font-bold ${
-                    property.is_verified
-                      ? 'text-emerald-900 dark:text-emerald-400'
-                      : 'text-brand-900 dark:text-brand-400'
-                  } mb-4 flex items-center`}
-                >
-                  <ShieldCheck className="mr-2 h-6 w-6" />
-                  {property.is_verified
-                    ? 'Verification Status: Verified'
-                    : 'Verification Status: Pending/Unverified'}
-                </h3>
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <h3
+                    className={`font-serif-display text-2xl font-semibold flex items-center gap-2 ${
+                      isVerifiedFlag
+                        ? 'text-brand-800 dark:text-brand-300'
+                        : 'text-brass-700 dark:text-brass-300'
+                    }`}
+                  >
+                    <ShieldCheck className="h-6 w-6 shrink-0" />
+                    {isVerifiedFlag
+                      ? 'Verification Status: Verified'
+                      : 'Verification Status: Pending Review'}
+                  </h3>
+                  <Link
+                    href="/verification"
+                    className="text-xs font-semibold text-brand-700 underline hover:text-brand-800 dark:text-brand-300"
+                  >
+                    How verification works
+                  </Link>
+                </div>
 
                 {(() => {
                   const checks = property.verification_checks || {
-                    title_document: property.is_verified ? 'Verified' : 'Pending',
-                    identity_verification: property.is_verified ? 'Verified' : 'Pending',
-                    encumbrances: property.is_verified ? 'Verified' : 'Pending',
-                    tax_receipts: property.is_verified ? 'Verified' : 'Pending',
+                    title_document: isVerifiedFlag ? 'Verified' : 'Pending',
+                    identity_verification: isVerifiedFlag ? 'Verified' : 'Pending',
+                    encumbrances: isVerifiedFlag ? 'Verified' : 'Pending',
+                    tax_receipts: isVerifiedFlag ? 'Verified' : 'Pending',
                   }
 
                   const labels: Record<string, string> = {
@@ -372,18 +460,18 @@ export default async function PropertyDetailPage({
                         return (
                           <div
                             key={key}
-                            className={`flex items-center gap-2 rounded-xl bg-white/75 dark:bg-surface-900/60 px-3.5 py-2.5 border border-black/5 dark:border-white/5 font-medium ${
+                            className={`flex items-center gap-2.5 rounded-xl bg-white/85 dark:bg-surface-900/70 px-3.5 py-2.5 border border-black/5 dark:border-white/5 font-medium ${
                               isCheckVerified
-                                ? 'text-emerald-700 dark:text-emerald-400'
+                                ? 'text-brand-700 dark:text-brand-300'
                                 : isPending
-                                  ? 'text-brand-700 dark:text-brand-400'
+                                  ? 'text-brass-700 dark:text-brass-300'
                                   : 'text-red-600 dark:text-red-400'
                             }`}
                           >
                             {isCheckVerified ? (
-                              <CheckCircle2 className="h-4 w-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                              <CheckCircle2 className="h-4 w-4 text-brand-600 dark:text-brand-400 shrink-0" />
                             ) : isPending ? (
-                              <ShieldCheck className="h-4 w-4 text-brand-500 dark:text-brand-400 shrink-0" />
+                              <Clock className="h-4 w-4 text-brass-600 dark:text-brass-400 shrink-0" />
                             ) : (
                               <XCircle className="h-4 w-4 text-red-500 dark:text-red-400 shrink-0" />
                             )}
@@ -396,13 +484,40 @@ export default async function PropertyDetailPage({
                     </div>
                   )
                 })()}
+
+                {/* Standard Due-Diligence Checklist */}
+                <div className="pt-4 border-t border-black/10 dark:border-white/10">
+                  <p className="text-xs font-bold uppercase tracking-wider text-surface-600 dark:text-surface-400 mb-2.5 flex items-center gap-1.5">
+                    <FileCheck2 className="h-3.5 w-3.5" />
+                    Documents To Request Before Token / Booking
+                  </p>
+                  <div className="grid sm:grid-cols-2 gap-2 text-xs text-surface-700 dark:text-surface-300">
+                    {SITE_CONFIG.verificationChecklist.map((item) => (
+                      <div key={item.key} className="flex items-center gap-2">
+                        <span className="h-1.5 w-1.5 rounded-full bg-brand-600 shrink-0" />
+                        <span>{item.title}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
               </ArchitecturalPanel>
+            </ArchitecturalReveal>
+
+            {/* Optional Lazy-Loaded 3D Spatial Study */}
+            <ArchitecturalReveal>
+              <PropertySpatialStudy
+                title={property.title}
+                propertyType={property.type ?? null}
+                bhk={property.bhk ?? null}
+                areaSqft={property.area_sqft ?? null}
+                hasFloorplanAsset={floorplans.length > 0}
+              />
             </ArchitecturalReveal>
 
             {/* Financial Tools */}
             <section>
-              <h2 className="text-2xl font-extrabold text-surface-900 dark:text-white mb-5">
-                Financial Tools
+              <h2 className="font-serif-display text-2xl font-semibold text-surface-900 dark:text-white mb-5">
+                Financial &amp; Loan Planning
               </h2>
               {property.purpose === 'BUY' && (
                 <div className="space-y-6">
@@ -415,43 +530,34 @@ export default async function PropertyDetailPage({
 
             {/* Location Map */}
             <section className="pb-4">
-              <h2 className="text-2xl font-extrabold text-surface-900 dark:text-white mb-5">
-                Location Map
+              <h2 className="font-serif-display text-2xl font-semibold text-surface-900 dark:text-white mb-5">
+                Location &amp; Privacy
               </h2>
               {isOwner ? (
                 <PropertyMap location={`${property.location}, ${property.city}`} />
               ) : (
                 <ArchitecturalPanel
                   elevation="1"
-                  className="w-full h-[380px] flex flex-col items-center justify-center p-6 text-center relative overflow-hidden"
+                  className="w-full h-[340px] flex flex-col items-center justify-center p-6 text-center relative overflow-hidden"
                 >
-                  <div
-                    className="absolute inset-0 opacity-20"
-                    style={{
-                      backgroundImage:
-                        'url("https://images.unsplash.com/photo-1524661135-423995f22d0b?auto=format&fit=crop&q=80&w=800")',
-                      backgroundSize: 'cover',
-                      backgroundPosition: 'center',
-                      filter: 'blur(8px)',
-                    }}
-                  />
-
-                  <div className="relative z-10 bg-white/90 dark:bg-surface-950/90 p-6 rounded-2xl arch-elevation-2 backdrop-blur-md max-w-sm border border-surface-200/80 dark:border-surface-800">
-                    <div className="w-12 h-12 bg-brand-100 dark:bg-brand-900/40 text-brand-600 dark:text-brand-400 rounded-full flex items-center justify-center mx-auto mb-4">
+                  <div className="relative z-10 bg-surface-50 dark:bg-surface-900 p-6 rounded-2xl arch-elevation-2 max-w-sm border border-surface-200 dark:border-surface-800">
+                    <div className="w-12 h-12 bg-brand-50 dark:bg-brand-950/50 text-brand-700 dark:text-brand-300 rounded-full flex items-center justify-center mx-auto mb-3">
                       <MapPin className="h-6 w-6" />
                     </div>
-                    <h3 className="font-bold text-lg mb-2 text-surface-900 dark:text-white">
-                      Location Protected
+                    <h3 className="font-bold text-base mb-1.5 text-surface-900 dark:text-white">
+                      Exact Pin Protected ({finalLocationText})
                     </h3>
-                    <p className="text-sm text-surface-600 dark:text-surface-400 mb-4">
-                      To protect the seller&apos;s privacy, the exact map pin is hidden.
+                    <p className="text-xs text-surface-600 dark:text-surface-400 mb-4 leading-relaxed">
+                      Request a guided site visit or exact survey/location pin directly via WhatsApp or call.
                     </p>
-                    <a href="#contact-agent" className="block w-full">
-                      <Button
-                        variant="outline"
-                        className="w-full rounded-xl font-bold text-brand-700 border-brand-200 hover:bg-brand-50 dark:border-brand-900 dark:text-brand-400 dark:hover:bg-brand-950/30"
-                      >
-                        Contact Agent for Details
+                    <a
+                      href={visitPropertyUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="block w-full"
+                    >
+                      <Button className="w-full h-11 rounded-xl font-semibold bg-brand-600 hover:bg-brand-700 text-white">
+                        Request Site Visit Pin
                       </Button>
                     </a>
                   </div>
@@ -460,9 +566,9 @@ export default async function PropertyDetailPage({
             </section>
           </div>
 
-          {/* Right Rail: Sticky Owner Actions or Buyer Enquiry/Chat */}
+          {/* Right Rail: Sticky Owner Actions or Direct Contact + Buyer Enquiry/Chat */}
           <div className="lg:col-span-1" id="contact-agent">
-            <div className="sticky top-24">
+            <div className="sticky top-24 space-y-4">
               {isOwner ? (
                 <ArchitecturalPanel
                   elevation="2"
@@ -471,49 +577,42 @@ export default async function PropertyDetailPage({
                   <div className="mx-auto w-12 h-12 bg-brand-100 dark:bg-brand-900/50 rounded-full flex items-center justify-center mb-4">
                     <ShieldCheck className="h-6 w-6 text-brand-600 dark:text-brand-400" />
                   </div>
-                  <h3 className="text-xl font-bold mb-2 text-surface-900 dark:text-white">
+                  <h3 className="font-serif-display text-xl font-semibold mb-2 text-surface-900 dark:text-white">
                     Your Listing
                   </h3>
                   <p className="text-sm text-surface-600 dark:text-surface-400 mb-6">
-                    You are the owner of this property. You cannot send an enquiry to yourself.
+                    You are the owner of this property. Manage or edit your listing below.
                   </p>
                   <div className="space-y-3">
                     <Link href="/dashboard/seller" className="block">
                       <Button
                         variant="outline"
-                        className="w-full rounded-xl border-brand-200 hover:bg-brand-100 text-brand-700 dark:border-brand-900/50 dark:text-brand-400 dark:hover:bg-brand-900/50"
+                        className="w-full h-11 rounded-xl border-brand-200 hover:bg-brand-100 text-brand-700 dark:border-brand-900/50 dark:text-brand-400"
                       >
-                        Dashboard
+                        Seller Dashboard
                       </Button>
                     </Link>
                     <Link href={`/edit-property/${property.id}`} className="block w-full">
-                      <Button className="w-full rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold">
+                      <Button className="w-full h-11 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-semibold">
                         Edit Listing
                       </Button>
                     </Link>
                     <form action={deleteProperty as unknown as (formData: FormData) => Promise<void>}>
                       <input type="hidden" name="property_id" value={property.id} />
-                      <Button type="submit" variant="destructive" className="w-full rounded-xl">
+                      <Button type="submit" variant="destructive" className="w-full h-11 rounded-xl">
                         Delete Listing
                       </Button>
                     </form>
                   </div>
                 </ArchitecturalPanel>
-              ) : user ? (
-                <BuyerInteractionTabs
-                  propertyId={property.id}
-                  buyerId={user.id}
-                  initialEnquiryId={existingEnquiryId}
-                  profile={userProfile}
-                  hasEnquiry={!!existingEnquiryId}
-                />
               ) : (
                 <BuyerInteractionTabs
                   propertyId={property.id}
-                  buyerId={null}
-                  initialEnquiryId={null}
-                  profile={null}
-                  hasEnquiry={false}
+                  propertyTitle={property.title}
+                  buyerId={user?.id ?? null}
+                  initialEnquiryId={existingEnquiryId}
+                  profile={userProfile}
+                  hasEnquiry={!!existingEnquiryId}
                 />
               )}
             </div>
@@ -522,16 +621,16 @@ export default async function PropertyDetailPage({
 
         {/* Related Verified Properties Presentation */}
         {relatedProperties && relatedProperties.length > 0 && (
-          <section className="mt-16 pt-12 border-t border-surface-200/80 dark:border-surface-800/80">
+          <section className="mt-16 pt-12 border-t border-surface-200 dark:border-surface-800">
             <ArchitecturalReveal>
               <div className="mb-8 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
                 <ArchitecturalSectionHeader
                   eyebrow="Continue Exploring"
                   title="Similar Verified Properties"
-                  description="Explore other verified listings available in the same category."
+                  description="Explore other verified listings currently active on Nestara Estates."
                 />
                 <Link href={property.purpose === 'RENT' ? '/rent' : '/buy'}>
-                  <Button variant="outline" className="rounded-xl font-bold">
+                  <Button variant="outline" className="h-11 rounded-xl font-semibold">
                     Browse All {property.purpose === 'RENT' ? 'Rentals' : 'For Sale'}
                   </Button>
                 </Link>
@@ -549,6 +648,8 @@ export default async function PropertyDetailPage({
                 bathrooms: number | null
                 area_sqft: number | null
                 is_verified: boolean
+                verification_status?: string | null
+                type?: string | null
                 purpose: 'BUY' | 'RENT'
                 property_media?: PropertyMediaRow[] | null
               }) => (
@@ -564,9 +665,11 @@ export default async function PropertyDetailPage({
                   area={rel.area_sqft || 0}
                   imageUrl={
                     rel.property_media?.find((m) => m.media_type === 'IMAGE')?.url ||
-                    'https://images.unsplash.com/photo-1564013799919-ab600027ffc6?auto=format&fit=crop&q=80&w=800'
+                    '/showcase/build-4-final.webp'
                   }
-                  isVerified={rel.is_verified}
+                  isVerified={rel.is_verified || rel.verification_status === 'VERIFIED'}
+                  verificationStatus={rel.verification_status}
+                  propertyType={rel.type ?? null}
                   purpose={rel.purpose}
                 />
               ))}
@@ -574,6 +677,45 @@ export default async function PropertyDetailPage({
           </section>
         )}
       </div>
+
+      {/* Mobile Sticky Property Bar (Price + Call + WhatsApp + Book Visit) */}
+      {!isOwner && (
+        <div className="md:hidden fixed bottom-[80px] left-2.5 right-2.5 z-40 flex items-center justify-between gap-2 rounded-2xl border border-surface-200 bg-white/96 p-2 shadow-xl backdrop-blur-md dark:border-surface-800 dark:bg-surface-900/96">
+          <div className="pl-2 min-w-0">
+            <p className="text-[10px] font-bold uppercase tracking-wider text-surface-500">Price</p>
+            <p className="text-sm font-bold text-brand-700 dark:text-brand-300 truncate tabular-nums">
+              {formattedPrice}
+            </p>
+          </div>
+          <div className="flex items-center gap-1.5 shrink-0">
+            <a
+              href={SITE_CONFIG.contact.primaryPhoneHref}
+              aria-label="Call advisor"
+              className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-surface-300 bg-surface-50 text-surface-900 dark:border-surface-700 dark:bg-surface-800 dark:text-white"
+            >
+              <Phone className="h-4 w-4 text-brand-600" />
+            </a>
+            <a
+              href={whatsappPropertyUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex h-11 items-center gap-1.5 rounded-xl bg-brand-600 px-3 text-xs font-semibold text-white"
+            >
+              <MessageCircle className="h-4 w-4" />
+              <span>WhatsApp</span>
+            </a>
+            <a
+              href={visitPropertyUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex h-11 items-center gap-1.5 rounded-xl bg-brass-500 px-3 text-xs font-semibold text-white"
+            >
+              <CalendarCheck className="h-4 w-4" />
+              <span>Visit</span>
+            </a>
+          </div>
+        </div>
+      )}
     </div>
   )
 }
