@@ -32,7 +32,6 @@ import { ShareButton } from '@/components/properties/ShareButton'
 import { FadeIn, ArchitecturalReveal } from '@/components/FadeIn'
 import { BuyerInteractionTabs } from '@/components/buyer/BuyerInteractionTabs'
 import { formatIndianCurrencyShort } from '@/lib/formatPrice'
-import { PropertySpatialStudy } from '@/components/3d/PropertySpatialStudy'
 import {
   ArchitecturalPanel,
   ArchitecturalSectionHeader,
@@ -503,15 +502,44 @@ export default async function PropertyDetailPage({
               </ArchitecturalPanel>
             </ArchitecturalReveal>
 
-            {/* Optional Lazy-Loaded 3D Spatial Study */}
+            {/* Bengaluru Locality & Site Visit Proof */}
             <ArchitecturalReveal>
-              <PropertySpatialStudy
-                title={property.title}
-                propertyType={property.type ?? null}
-                bhk={property.bhk ?? null}
-                areaSqft={property.area_sqft ?? null}
-                hasFloorplanAsset={floorplans.length > 0}
-              />
+              <ArchitecturalPanel elevation="1" className="p-6 space-y-4">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <span className="text-[11px] font-bold uppercase tracking-[0.14em] text-brass-600 dark:text-brass-400">
+                      Locality &amp; Site Inspection
+                    </span>
+                    <h2 className="mt-1 font-serif-display text-2xl font-semibold text-surface-900 dark:text-white">
+                      {finalLocationText}
+                    </h2>
+                  </div>
+                  <a
+                    href={visitPropertyUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-brand-600 hover:bg-brand-700 px-4 text-xs sm:text-sm font-semibold text-white transition-colors"
+                  >
+                    <CalendarCheck className="h-4 w-4" />
+                    <span>Book Guided Site Visit</span>
+                  </a>
+                </div>
+                <p className="text-sm text-surface-600 dark:text-surface-400 leading-relaxed">
+                  Request exact survey boundary walkthroughs, approach road verification, and physical document inspection during an accompanied visit with our Bengaluru desk.
+                </p>
+                <div className="flex flex-wrap gap-2 pt-1">
+                  {SITE_CONFIG.localities.primary.map((loc) => (
+                    <Link
+                      key={loc.name}
+                      href={`/buy?search=${encodeURIComponent(loc.name)}`}
+                      className="inline-flex min-h-[34px] items-center gap-1 rounded-full border border-surface-200 bg-surface-50 px-3 py-1 text-xs font-medium text-surface-700 hover:border-brand-400 dark:border-surface-700 dark:bg-surface-800 dark:text-surface-300"
+                    >
+                      <MapPin className="h-3 w-3 text-brand-600" />
+                      {loc.name}
+                    </Link>
+                  ))}
+                </div>
+              </ArchitecturalPanel>
             </ArchitecturalReveal>
 
             {/* Financial Tools */}

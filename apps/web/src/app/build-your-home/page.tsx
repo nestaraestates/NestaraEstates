@@ -1,7 +1,6 @@
 'use client'
 
 import { useState } from 'react'
-import dynamic from 'next/dynamic'
 import { createServiceRequest } from './actions'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -9,18 +8,6 @@ import { Label } from '@/components/ui/label'
 import { CardContent } from '@/components/ui/card'
 import { HardHat, Ruler, Calendar, IndianRupee, MapPin, Loader2, Home } from 'lucide-react'
 import { ArchitecturalPanel } from '@/components/design-system/ArchitecturalSurface'
-
-const PlotBuild3DPreview = dynamic(
-  () => import('@/components/3d/PlotBuild3DPreview').then((mod) => mod.PlotBuild3DPreview),
-  {
-    ssr: false,
-    loading: () => (
-      <div className="flex h-[320px] sm:h-[400px] w-full items-center justify-center rounded-2xl bg-[#090f17] text-xs font-bold text-emerald-400">
-        Loading 3D Plot Massing Studio...
-      </div>
-    ),
-  }
-)
 
 export default function BuildYourHomePage() {
   const [isSubmitting, setIsSubmitting] = useState(false)
@@ -52,38 +39,40 @@ export default function BuildYourHomePage() {
           <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-brand-100 dark:bg-brand-950/60 mb-4">
             <Home className="w-7 h-7 text-brand-600 dark:text-brand-400" />
           </div>
-          <h1 className="text-3xl sm:text-4xl font-black text-surface-900 dark:text-white tracking-tight mb-3">
-            Build Your Dream Home in 3D
+          <h1 className="font-serif-display text-3xl sm:text-4xl font-semibold text-surface-900 dark:text-white tracking-tight mb-3">
+            Build Your Home on Your Plot
           </h1>
           <p className="text-base sm:text-lg text-surface-600 dark:text-surface-400 max-w-2xl mx-auto">
-            Configure your plot dimensions and floors to preview live 3D architectural massing, then connect directly with verified architects and builders.
+            Configure your plot dimensions and floors, then connect directly with verified architects and builders.
           </p>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          {/* Live Parametric 3D Plot Studio */}
+          {/* Real Architectural Reference & Plot Summary */}
           <ArchitecturalPanel elevation="2" tone="dark" className="lg:col-span-5 lg:sticky lg:top-24 p-4 sm:p-5 space-y-4">
-            <PlotBuild3DPreview
-              plotSqft={plotSqft}
-              floorsCount={floorsCount}
-              progress={1}
-              lighting="dusk"
-              heightClassName="h-[320px] sm:h-[380px]"
-            />
+            <div className="overflow-hidden rounded-2xl border border-white/10">
+              <img
+                src="/showcase/build-4-final.webp"
+                alt="Completed contemporary custom home build"
+                loading="lazy"
+                decoding="async"
+                className="h-56 sm:h-64 w-full object-cover"
+              />
+            </div>
             <div className="grid grid-cols-2 gap-3 text-xs">
               <div className="rounded-xl border border-white/10 bg-white/5 p-3">
-                <span className="text-zinc-400 block">Footprint Target</span>
-                <span className="text-sm font-black text-white tabular-nums">{plotSqft} sq.ft</span>
+                <span className="text-surface-400 block">Footprint Target</span>
+                <span className="text-sm font-bold text-white tabular-nums">{plotSqft} sq.ft</span>
               </div>
               <div className="rounded-xl border border-white/10 bg-white/5 p-3">
-                <span className="text-zinc-400 block">Elevation Stack</span>
-                <span className="text-sm font-black text-emerald-400">
+                <span className="text-surface-400 block">Elevation Stack</span>
+                <span className="text-sm font-bold text-brand-300">
                   {floorsCount === 1 ? 'Ground Only' : `G + ${floorsCount - 1} Floors`}
                 </span>
               </div>
             </div>
-            <p className="text-[11px] text-zinc-400 leading-relaxed">
-              Representative parametric study updating dynamically as you adjust plot area and stories. Exact structural drawings will be prepared by your shortlisted architect.
+            <p className="text-[11px] text-surface-400 leading-relaxed">
+              Illustrative residential build reference. Exact structural drawings and BOQ estimates are prepared by your shortlisted architect.
             </p>
           </ArchitecturalPanel>
 

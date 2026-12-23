@@ -1,42 +1,22 @@
 'use client'
 
-import { useState } from 'react'
-import dynamic from 'next/dynamic'
 import Link from 'next/link'
 import {
   ShieldCheck,
   MapPin,
-  Box,
   ArrowRight,
   Phone,
   MessageCircle,
-  X,
   CheckCircle2,
 } from 'lucide-react'
 import { HomeSearch } from '@/components/properties/HomeSearch'
-import { Button } from '@/components/ui/button'
 import { SITE_CONFIG, buildWhatsAppUrl } from '@/config/site'
-import type { DistrictPropertyNode } from '@/components/3d/types'
-
-const ArchitecturalWorldCanvas = dynamic(
-  () => import('@/components/3d/ArchitecturalWorldCanvas').then((mod) => mod.ArchitecturalWorldCanvas),
-  {
-    ssr: false,
-    loading: () => (
-      <div className="flex h-[480px] w-full items-center justify-center rounded-2xl bg-surface-900 text-xs font-semibold uppercase tracking-widest text-brand-300">
-        Loading Optional 3D District View...
-      </div>
-    ),
-  }
-)
 
 export function Hero3DSection({
   properties = [],
 }: {
-  properties?: DistrictPropertyNode[]
+  properties?: { id: string }[]
 }) {
-  const [showOptional3D, setShowOptional3D] = useState(false)
-
   return (
     <section className="relative overflow-hidden border-b border-surface-200 bg-surface-50 dark:border-surface-800 dark:bg-surface-950">
       <div className="container mx-auto max-w-7xl px-4 py-8 sm:py-12 lg:py-16">
@@ -112,24 +92,20 @@ export function Hero3DSection({
 
               {/* Bottom Caption - Clearly Generic Editorial Visual */}
               <div className="absolute bottom-0 inset-x-0 p-5 text-white">
-                <div className="flex items-center justify-between gap-3">
-                  <div>
-                    <p className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.14em] text-brass-300">
-                      <ShieldCheck className="h-3.5 w-3.5" />
-                      Document-First Discovery
-                    </p>
-                    <p className="mt-1 text-sm font-medium text-white/95">
-                      Title, EC, Khata &amp; on-ground inspection checklist on every listing.
-                    </p>
-                  </div>
-                </div>
+                <p className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.14em] text-brass-300">
+                  <ShieldCheck className="h-3.5 w-3.5" />
+                  Document-First Discovery
+                </p>
+                <p className="mt-1 text-sm font-medium text-white/95">
+                  Title, EC, Khata &amp; on-ground inspection checklist on every listing.
+                </p>
                 <p className="mt-2 text-[11px] text-white/70">
                   Illustrative architectural photography. Live listings appear below.
                 </p>
               </div>
             </div>
 
-            {/* Secondary Plot Visual + Optional Lazy 3D Button */}
+            {/* Real Plot & Verification Proof Cards */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <Link
                 href="/buy?search=plot"
@@ -152,51 +128,29 @@ export function Hero3DSection({
                 </div>
               </Link>
 
-              <button
-                type="button"
-                onClick={() => setShowOptional3D((prev) => !prev)}
-                className="flex min-h-[68px] items-center justify-between gap-2 rounded-2xl border border-surface-200 bg-white px-4 py-2.5 text-left arch-elevation-1 hover:border-brand-400 transition-colors dark:border-surface-800 dark:bg-surface-900"
+              <Link
+                href="/verification"
+                className="group flex items-center gap-3 rounded-2xl border border-surface-200 bg-white p-2.5 arch-elevation-1 hover:border-brand-400 transition-colors dark:border-surface-800 dark:bg-surface-900"
               >
-                <div>
-                  <p className="text-xs font-bold text-surface-900 dark:text-white flex items-center gap-1.5">
-                    <Box className="h-3.5 w-3.5 text-brand-600" />
-                    {showOptional3D ? 'Hide 3D View' : 'View 3D (Optional)'}
+                <img
+                  src="/showcase/interior-daylight.webp"
+                  alt="Bright architectural residence interior"
+                  loading="lazy"
+                  decoding="async"
+                  className="h-14 w-16 rounded-xl object-cover shrink-0"
+                />
+                <div className="min-w-0">
+                  <p className="text-xs font-bold text-surface-900 dark:text-white group-hover:text-brand-600 transition-colors">
+                    4-Step Verification
                   </p>
-                  <p className="text-[11px] text-surface-500">
-                    Lazy-loaded spatial preview
+                  <p className="text-[11px] text-surface-500 truncate">
+                    Title, EC, Khata &amp; site check
                   </p>
                 </div>
-                <ArrowRight className="h-4 w-4 text-surface-400 shrink-0" />
-              </button>
+              </Link>
             </div>
           </div>
         </div>
-
-        {/* Optional On-Demand 3D Explorer (Never mounted unless clicked) */}
-        {showOptional3D && (
-          <div className="mt-8 rounded-3xl border border-surface-200 bg-surface-900 overflow-hidden arch-elevation-2 dark:border-surface-800">
-            <div className="flex items-center justify-between px-4 py-3 border-b border-white/10 text-white">
-              <span className="text-xs font-semibold text-brand-300 flex items-center gap-2">
-                <Box className="h-4 w-4" />
-                Optional 3D Spatial Preview ({properties.length} Live Nodes)
-              </span>
-              <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                onClick={() => setShowOptional3D(false)}
-                className="text-xs text-surface-300 hover:text-white h-8 px-2.5"
-              >
-                <X className="h-4 w-4 mr-1" /> Close 3D
-              </Button>
-            </div>
-            <ArchitecturalWorldCanvas
-              properties={properties}
-              mode="explorer"
-              heightClassName="h-[440px]"
-            />
-          </div>
-        )}
       </div>
     </section>
   )
