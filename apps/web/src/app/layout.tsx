@@ -108,8 +108,8 @@ export default async function RootLayout({
 
   if (accountStatus === 'SUSPENDED' || accountStatus === 'BANNED') {
     return (
-      <html lang="en">
-        <body className={`${geistSans.variable} ${geistMono.variable} ${playfairDisplay.variable} antialiased min-h-screen flex items-center justify-center bg-surface-50`}>
+      <html lang="en" className={`${geistSans.variable} ${geistMono.variable} ${playfairDisplay.variable}`}>
+        <body className="font-sans antialiased min-h-screen flex items-center justify-center bg-surface-50">
           <div className="max-w-md p-6 bg-white border border-surface-200 rounded-2xl shadow-sm text-center">
             <h1 className="font-serif-display text-2xl font-semibold text-red-600 mb-2">
               Account {accountStatus.charAt(0) + accountStatus.slice(1).toLowerCase()}
@@ -137,9 +137,9 @@ export default async function RootLayout({
   }
 
   return (
-    <html lang="en">
+    <html lang="en" className={`${geistSans.variable} ${geistMono.variable} ${playfairDisplay.variable}`}>
       <body
-        className={`${geistSans.variable} ${geistMono.variable} ${playfairDisplay.variable} antialiased min-h-screen flex flex-col bg-background text-foreground`}
+        className="font-sans antialiased min-h-screen flex flex-col bg-background text-foreground"
       >
         <NextTopLoader
           color="#0b4f3e"
