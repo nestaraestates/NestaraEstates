@@ -34,6 +34,12 @@ export const SITE_CONFIG = {
       'Standard website privacy policy — pending formal owner legal review.',
   },
 
+  credit: {
+    label: 'Website by PawarClick',
+    // Keep empty until PawarClick domain is live; set to e.g. 'https://pawarclick.com' to turn into a clickable link.
+    url: '',
+  },
+
   advisory: {
     deskName: 'Nestara Bengaluru Property Desk',
     languages: ['English', 'Kannada', 'Hindi'],

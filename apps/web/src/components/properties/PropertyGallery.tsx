@@ -147,11 +147,21 @@ export function PropertyGallery({
             />
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-4 md:grid-rows-2 gap-4 h-[360px] md:h-[480px]">
+          <div
+            className={`grid grid-cols-1 gap-4 h-[360px] ${
+              activeImages.length === 2
+                ? 'md:grid-cols-5 md:grid-rows-1 md:h-[440px]'
+                : 'md:grid-cols-4 md:grid-rows-2 md:h-[480px]'
+            }`}
+          >
             {/* Main Showcase Frame */}
             <div
               className={`h-full min-h-0 rounded-2xl overflow-hidden relative group cursor-pointer border border-surface-200/80 dark:border-surface-800 bg-surface-100 dark:bg-surface-800 arch-elevation-2 ${
-                activeImages.length > 1 ? 'md:col-span-3 md:row-span-2' : 'md:col-span-4 md:row-span-2'
+                activeImages.length === 2
+                  ? 'md:col-span-3'
+                  : activeImages.length > 2
+                    ? 'md:col-span-3 md:row-span-2'
+                    : 'md:col-span-4 md:row-span-2'
               }`}
               onClick={() => openLightbox(0)}
             >
@@ -169,8 +179,22 @@ export function PropertyGallery({
               </div>
             </div>
 
-            {/* Secondary Stacked Previews */}
-            {activeImages.length > 1 && (
+            {/* Secondary Preview(s) - Balanced 2-photo split or 3+ stacked */}
+            {activeImages.length === 2 && (
+              <div
+                className="hidden md:block md:col-span-2 h-full min-h-0 rounded-2xl overflow-hidden relative group cursor-pointer border border-surface-200/80 dark:border-surface-800 bg-surface-100 dark:bg-surface-800 arch-elevation-1"
+                onClick={() => openLightbox(1)}
+              >
+                <img
+                  src={activeImages[1]}
+                  alt="Property view 2"
+                  decoding="async"
+                  className="w-full h-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-105"
+                />
+              </div>
+            )}
+
+            {activeImages.length > 2 && (
               <>
                 <div
                   className="hidden md:block h-full min-h-0 rounded-2xl overflow-hidden relative group cursor-pointer border border-surface-200/80 dark:border-surface-800 bg-surface-100 dark:bg-surface-800 arch-elevation-1"
@@ -184,31 +208,25 @@ export function PropertyGallery({
                   />
                 </div>
 
-                {activeImages.length > 2 ? (
-                  <div
-                    className="hidden md:block h-full min-h-0 rounded-2xl overflow-hidden relative group cursor-pointer border border-surface-200/80 dark:border-surface-800 bg-surface-950 arch-elevation-1"
-                    onClick={() => openLightbox(2)}
-                  >
-                    {activeImages.length > 3 && (
-                      <div className="absolute inset-0 bg-black/55 z-10 flex items-center justify-center transition-colors group-hover:bg-black/65 backdrop-blur-[1px]">
-                        <span className="text-white font-bold text-base tracking-tight">
-                          +{activeImages.length - 3} More Photos
-                        </span>
-                      </div>
-                    )}
-                    <img
-                      src={activeImages[2]}
-                      alt="Property view 3"
-                      loading="lazy"
-                      decoding="async"
-                      className="w-full h-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-105"
-                    />
-                  </div>
-                ) : (
-                  <div className="hidden md:flex h-full min-h-0 rounded-2xl border border-surface-200 dark:border-surface-800 bg-surface-100 dark:bg-surface-900 items-center justify-center text-surface-400">
-                    <span className="text-xs font-medium">2 Photos Total</span>
-                  </div>
-                )}
+                <div
+                  className="hidden md:block h-full min-h-0 rounded-2xl overflow-hidden relative group cursor-pointer border border-surface-200/80 dark:border-surface-800 bg-surface-100 dark:bg-surface-800 arch-elevation-1"
+                  onClick={() => openLightbox(2)}
+                >
+                  {activeImages.length > 3 && (
+                    <div className="absolute inset-0 bg-black/55 z-10 flex items-center justify-center transition-colors group-hover:bg-black/65 backdrop-blur-[1px]">
+                      <span className="text-white font-bold text-base tracking-tight">
+                        +{activeImages.length - 3} More Photos
+                      </span>
+                    </div>
+                  )}
+                  <img
+                    src={activeImages[2]}
+                    alt="Property view 3"
+                    loading="lazy"
+                    decoding="async"
+                    className="w-full h-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-105"
+                  />
+                </div>
               </>
             )}
           </div>

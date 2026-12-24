@@ -93,9 +93,9 @@ export default async function BuyPropertiesPage({
 
   return (
     <DiscoveryListingView
-      eyebrow="Verified Buy Portfolio"
+      eyebrow="Bengaluru Buy Portfolio"
       title="Properties for Sale"
-      description="Find your dream home from our verified listings across apartments, villas, and plots."
+      description="Explore active residential plots, land parcels, villas, and apartments in Bengaluru."
       filterKey={filterKey}
       properties={properties}
       emptyDescription="We couldn't find any properties matching your current location or filters. Try adjusting your search radius or price range."

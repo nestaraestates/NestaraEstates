@@ -21,6 +21,7 @@ import {
 } from '@/components/design-system/ArchitecturalSurface'
 import { Hero3DSection } from '@/components/showcase/Homepage3DExperience'
 import { SITE_CONFIG, buildWhatsAppUrl } from '@/config/site'
+import { resolveEffectiveVerification } from '@/lib/listingFormat'
 
 export const revalidate = 60
 
@@ -88,7 +89,7 @@ export default async function Home() {
     bhk: p.bhk,
     bathrooms: p.bathrooms,
     area_sqft: p.area_sqft,
-    is_verified: p.is_verified,
+    is_verified: resolveEffectiveVerification(p).isVerified,
     purpose: p.purpose,
     property_type: p.type ?? null,
     imageUrl: p.property_media?.find((m) => m.media_type === 'IMAGE')?.url,
@@ -103,9 +104,9 @@ export default async function Home() {
       <section className="container mx-auto max-w-7xl px-4 py-12 lg:py-16">
         <div className="mb-8 flex flex-col md:flex-row md:items-end justify-between gap-4">
           <ArchitecturalSectionHeader
-            eyebrow="Live Verified Portfolio"
-            title="Featured Verified Properties"
-            description="Live verified records from our portfolio. Click any property to inspect full specifications, document status, and financial tools."
+            eyebrow="Live Bengaluru Portfolio"
+            title="Featured Properties"
+            description="Live listings from our Bengaluru portfolio. Listings earn the Verified badge only after legal and physical checks pass."
           />
           <div className="flex flex-wrap items-center gap-2 shrink-0">
             <Link href="/buy?search=plot">

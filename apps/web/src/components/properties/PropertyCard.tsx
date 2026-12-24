@@ -186,7 +186,7 @@ export function PropertyCard({
             </span>
           ) : (
             <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wide text-brass-700 bg-brass-50 px-2.5 py-1 rounded-full border border-brass-200 dark:bg-brass-700/20 dark:text-brass-300 dark:border-brass-600/40 shrink-0">
-              <Clock className="h-3.5 w-3.5" /> Pending
+              <Clock className="h-3.5 w-3.5" /> Verification Pending
             </span>
           )}
         </div>
@@ -197,22 +197,23 @@ export function PropertyCard({
 
         <div
           className={`mt-auto grid gap-2 border-t border-surface-100 pt-3.5 text-xs font-semibold text-surface-700 dark:border-surface-800 dark:text-surface-300 ${
-            specs.length === 1
-              ? 'grid-cols-1'
-              : specs.length === 2
-                ? 'grid-cols-2'
-                : 'grid-cols-3'
+            specs.length === 1 ? 'grid-cols-1' : 'grid-cols-2'
           }`}
         >
-          {specs.map((spec) => (
-            <div
-              key={spec.label}
-              className="flex flex-col items-center justify-center gap-1 rounded-xl bg-surface-50 py-2 px-1.5 text-center dark:bg-surface-800/60 border border-surface-200/70 dark:border-surface-800"
-            >
-              <spec.icon className="h-3.5 w-3.5 text-brand-600 dark:text-brand-400 shrink-0" />
-              <span className="tabular-nums truncate max-w-full">{spec.label}</span>
-            </div>
-          ))}
+          {specs.map((spec, idx) => {
+            const isFullSpan = specs.length === 3 && idx === 2
+            return (
+              <div
+                key={spec.label}
+                className={`flex items-center justify-center gap-1.5 rounded-xl bg-surface-50 py-2 px-2.5 text-center dark:bg-surface-800/60 border border-surface-200/70 dark:border-surface-800 ${
+                  isFullSpan ? 'col-span-2 flex-row' : 'flex-col'
+                }`}
+              >
+                <spec.icon className="h-3.5 w-3.5 text-brand-600 dark:text-brand-400 shrink-0" />
+                <span className="tabular-nums leading-tight">{spec.label}</span>
+              </div>
+            )
+          })}
         </div>
       </CardContent>
 

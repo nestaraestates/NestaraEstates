@@ -13,14 +13,16 @@ export function RentVsBuyCalculator({ defaultPrice = 5000000 }: { defaultPrice?:
   const [propertyPrice, setPropertyPrice] = useState<number | ''>(safeDefaultPrice)
   const [monthlyRent, setMonthlyRent] = useState<number | ''>(suggestedMonthlyRent)
   const [years, setYears] = useState<number | ''>(10)
+  const [stampDutyPct, setStampDutyPct] = useState<number | ''>(8)
 
   const pPrice = Number(propertyPrice) || 0
   const mRent = Number(monthlyRent) || 0
   const y = Number(years) || 0
+  const dutyPct = Number(stampDutyPct) || 0
 
   const totalRentPaid = mRent * 12 * y
   const estimatedAppreciation = pPrice * Math.pow(1.05, y)
-  const buyingCost = pPrice * 1.08
+  const buyingCost = pPrice * (1 + dutyPct / 100)
 
   const isBuyingBetter = estimatedAppreciation - buyingCost > -totalRentPaid
 
@@ -56,20 +58,32 @@ export function RentVsBuyCalculator({ defaultPrice = 5000000 }: { defaultPrice?:
                 className="h-11 rounded-xl tabular-nums"
                 value={monthlyRent}
                 onChange={(e) => setMonthlyRent(e.target.value === '' ? '' : Number(e.target.value))}
-                placeholder="e.g. 45000"
               />
             </div>
-            <div className="space-y-1.5">
-              <Label className="text-xs font-semibold uppercase tracking-wider text-surface-500">
-                Time Horizon (Years)
-              </Label>
-              <Input
-                type="number"
-                className="h-11 rounded-xl tabular-nums"
-                value={years}
-                onChange={(e) => setYears(e.target.value === '' ? '' : Number(e.target.value))}
-                placeholder="10"
-              />
+            <div className="grid grid-cols-2 gap-3">
+              <div className="space-y-1.5">
+                <Label className="text-xs font-semibold uppercase tracking-wider text-surface-500">
+                  Horizon (Years)
+                </Label>
+                <Input
+                  type="number"
+                  className="h-11 rounded-xl tabular-nums"
+                  value={years}
+                  onChange={(e) => setYears(e.target.value === '' ? '' : Number(e.target.value))}
+                />
+              </div>
+              <div className="space-y-1.5">
+                <Label className="text-xs font-semibold uppercase tracking-wider text-surface-500">
+                  Stamp &amp; Reg. (%)
+                </Label>
+                <Input
+                  type="number"
+                  step="0.5"
+                  className="h-11 rounded-xl tabular-nums"
+                  value={stampDutyPct}
+                  onChange={(e) => setStampDutyPct(e.target.value === '' ? '' : Number(e.target.value))}
+                />
+              </div>
             </div>
           </div>
 
@@ -82,6 +96,12 @@ export function RentVsBuyCalculator({ defaultPrice = 5000000 }: { defaultPrice?:
                 <span className="text-surface-600 dark:text-surface-400">Cumulative Rent Outflow</span>
                 <span className="font-semibold text-brass-700 dark:text-brass-300 tabular-nums">
                   {formatCurrency(totalRentPaid)}
+                </span>
+              </div>
+              <div className="flex justify-between border-b border-surface-200 pb-2 dark:border-surface-800">
+                <span className="text-surface-600 dark:text-surface-400">Stamp Duty &amp; Reg. ({dutyPct}%)</span>
+                <span className="font-semibold text-surface-700 dark:text-surface-300 tabular-nums">
+                  {formatCurrency(Math.round((pPrice * dutyPct) / 100))}
                 </span>
               </div>
               <div className="flex justify-between border-b border-surface-200 pb-2 dark:border-surface-800">
@@ -98,6 +118,9 @@ export function RentVsBuyCalculator({ defaultPrice = 5000000 }: { defaultPrice?:
             >
               {isBuyingBetter ? 'Long-Term Ownership Favored' : 'Short-Term Renting Favored'}
             </div>
+            <p className="mt-3 text-[11px] text-surface-500 dark:text-surface-400">
+              Assumptions: {dutyPct}% stamp duty &amp; registration, 5% p.a. illustrative appreciation, {y}-year horizon.
+            </p>
           </div>
         </div>
       </CardContent>

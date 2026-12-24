@@ -7,6 +7,8 @@ export function formatDisplayTitle(title: string | null | undefined): string {
   if (!title) return 'Untitled Property'
   return title
     .trim()
+    .replace(/\b(\d+(?:\.\d+)?)\s*acrs?\b/gi, '$1 Acres')
+    .replace(/\bJD\s+conversation\b/gi, 'JD Conversion')
     .replace(/\s+,/g, ',')
     .replace(/\s{2,}/g, ' ')
 }

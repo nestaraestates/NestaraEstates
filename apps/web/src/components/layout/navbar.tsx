@@ -103,7 +103,7 @@ export function Navbar() {
             <Button
               variant="ghost"
               aria-label="Choose location"
-              className="sm:hidden flex items-center gap-1 text-sm font-medium text-surface-700 hover:text-surface-900 dark:text-surface-300 p-2 shrink-0"
+              className="sm:hidden flex min-h-[44px] min-w-[44px] items-center justify-center text-sm font-medium text-surface-700 hover:text-surface-900 dark:text-surface-300 p-2 shrink-0"
               onClick={() => setIsLocationModalOpen(true)}
             >
               <MapPin className="h-4 w-4" />
@@ -185,14 +185,13 @@ export function Navbar() {
                 </Button>
               </div>
             ) : (
-              <Link href="/login" className="hidden md:block shrink-0" aria-label="Log in">
+              <Link href="/login" className="hidden md:inline-flex shrink-0" aria-label="Log in">
                 <Button
                   variant="ghost"
-                  size="icon"
-                  className="text-surface-600 hover:text-surface-900 dark:text-surface-400 dark:hover:text-white"
+                  className="h-9 px-3 gap-1.5 rounded-xl text-surface-700 hover:text-surface-900 hover:bg-surface-100 dark:text-surface-300 dark:hover:text-white text-sm font-medium whitespace-nowrap"
                 >
-                  <User className="h-5 w-5" />
-                  <span className="sr-only">Log in</span>
+                  <User className="h-4 w-4" />
+                  <span>Log in</span>
                 </Button>
               </Link>
             )}

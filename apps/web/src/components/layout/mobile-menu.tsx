@@ -42,7 +42,7 @@ export function MobileMenu({
         variant="ghost"
         size="icon"
         aria-label={isOpen ? 'Close navigation menu' : 'Open navigation menu'}
-        className="text-surface-700 dark:text-surface-300"
+        className="min-h-[44px] min-w-[44px] text-surface-700 dark:text-surface-300"
         onClick={() => setIsOpen(!isOpen)}
       >
         {isOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}

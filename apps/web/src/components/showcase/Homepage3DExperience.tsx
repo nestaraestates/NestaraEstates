@@ -15,8 +15,14 @@ import { SITE_CONFIG, buildWhatsAppUrl } from '@/config/site'
 export function Hero3DSection({
   properties = [],
 }: {
-  properties?: { id: string }[]
+  properties?: { id: string; isVerified?: boolean }[]
 }) {
+  const verifiedCount = properties.filter((p) => p.isVerified).length
+  const countLabel =
+    verifiedCount > 0
+      ? `${verifiedCount} Verified · ${properties.length} Live`
+      : `${properties.length} Live ${properties.length === 1 ? 'Listing' : 'Listings'}`
+
   return (
     <section className="relative overflow-hidden border-b border-surface-200 bg-surface-50 dark:border-surface-800 dark:bg-surface-950">
       <div className="container mx-auto max-w-7xl px-4 py-8 sm:py-12 lg:py-16">
@@ -30,7 +36,7 @@ export function Hero3DSection({
               </span>
               <span className="inline-flex items-center gap-1.5 rounded-full border border-brass-300/70 bg-brass-50 px-3 py-1 text-xs font-semibold text-brass-700 dark:border-brass-600/40 dark:bg-brass-700/20 dark:text-brass-300 tabular-nums">
                 <CheckCircle2 className="h-3.5 w-3.5" />
-                {properties.length} Live Verified {properties.length === 1 ? 'Listing' : 'Listings'}
+                {countLabel}
               </span>
             </div>
 

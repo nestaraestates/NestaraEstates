@@ -60,12 +60,28 @@ export function LocationPickerModal({
         </div>
         <div className="p-4 space-y-4 overflow-y-auto">
           <div className="space-y-2">
-            <label className="text-sm font-medium">City Name</label>
-            <Input 
-              placeholder="e.g. Bengaluru" 
-              value={tempCity} 
-              onChange={(e) => setTempCity(e.target.value)} 
+            <label className="text-sm font-medium">City / Bengaluru Corridor</label>
+            <Input
+              placeholder="e.g. Bengaluru or Hoskote"
+              value={tempCity}
+              onChange={(e) => setTempCity(e.target.value)}
             />
+            <div className="flex flex-wrap gap-1.5 pt-1">
+              {['Bengaluru', 'Hoskote', 'Whitefield', 'Sarjapur Road', 'Devanahalli'].map((city) => (
+                <button
+                  key={city}
+                  type="button"
+                  onClick={() => setTempCity(city)}
+                  className={`rounded-full border px-2.5 py-1 text-xs font-medium transition-colors ${
+                    tempCity === city
+                      ? 'border-brand-600 bg-brand-50 text-brand-700'
+                      : 'border-surface-200 bg-surface-50 text-surface-700 hover:border-brand-400'
+                  }`}
+                >
+                  {city}
+                </button>
+              ))}
+            </div>
           </div>
           <div className="space-y-2">
             <label className="text-sm font-medium">Pinpoint on Map</label>
@@ -78,8 +94,8 @@ export function LocationPickerModal({
           )}
         </div>
         <div className="p-4 border-t border-zinc-200 dark:border-zinc-800 flex justify-end gap-2">
-          <Button variant="outline" onClick={onClose}>Cancel</Button>
-          <Button onClick={handleSave} className="bg-amber-500 hover:bg-amber-600 text-white">Save Location</Button>
+          <Button variant="outline" onClick={onClose} className="rounded-xl">Cancel</Button>
+          <Button onClick={handleSave} className="bg-brand-600 hover:bg-brand-700 text-white rounded-xl font-semibold">Save Location</Button>
         </div>
       </div>
     </div>

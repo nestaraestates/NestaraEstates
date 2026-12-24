@@ -635,7 +635,7 @@ export default async function PropertyDetailPage({
               ) : (
                 <BuyerInteractionTabs
                   propertyId={property.id}
-                  propertyTitle={property.title}
+                  propertyTitle={cleanTitle}
                   buyerId={user?.id ?? null}
                   initialEnquiryId={existingEnquiryId}
                   profile={userProfile}

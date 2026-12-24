@@ -13,8 +13,8 @@ export function Footer() {
   }
 
   return (
-    <footer className="border-t border-surface-200 bg-surface-900 text-surface-100 pb-36 md:pb-0 dark:border-surface-800 dark:bg-surface-950">
-      <div className="container mx-auto max-w-7xl px-4 py-12 sm:py-16">
+    <footer className="border-t border-surface-200 bg-surface-900 text-surface-100 pb-40 md:pb-8 dark:border-surface-800 dark:bg-surface-950">
+      <div className="container mx-auto max-w-7xl px-4 pt-12 pb-6 sm:pt-16 sm:pb-8">
         <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
           {/* Brand & Legal Status */}
           <div className="space-y-4">
@@ -144,6 +144,24 @@ export function Footer() {
               Terms &amp; Conditions
             </Link>
           </div>
+        </div>
+
+        {/* Centered PawarClick Credit */}
+        <div className="mt-5 pt-4 border-t border-white/5 text-center">
+          {SITE_CONFIG.credit.url ? (
+            <a
+              href={SITE_CONFIG.credit.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-block text-xs tracking-wide text-brass-300/80 hover:text-brass-200 transition-colors"
+            >
+              {SITE_CONFIG.credit.label}
+            </a>
+          ) : (
+            <span className="inline-block text-xs tracking-wide text-brass-300/75">
+              {SITE_CONFIG.credit.label}
+            </span>
+          )}
         </div>
       </div>
     </footer>

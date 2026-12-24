@@ -125,6 +125,9 @@ export function EmiCalculator({ defaultPrice = 5000000 }: { defaultPrice?: numbe
                 <span className="tabular-nums">{formatCurrency(totalAmount)}</span>
               </div>
             </div>
+            <p className="mt-4 pt-3 border-t border-brand-200/50 text-[11px] text-surface-600 dark:text-surface-400">
+              Assumptions: 20% down payment, {ir || 8.5}% p.a. rate, {ty || 20}-year tenure (all fields editable).
+            </p>
           </div>
         </div>
       </CardContent>

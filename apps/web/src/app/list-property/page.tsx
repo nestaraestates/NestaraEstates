@@ -198,7 +198,7 @@ export default function ListPropertyPage() {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="space-y-2">
                 <Label>Village / Area / Landmark <span className="text-red-500">*</span></Label>
-                <Input name="village" placeholder="e.g. Tavarekere" required />
+                <Input name="village" placeholder="e.g. Whitefield / Lokandalli" required />
               </div>
               <div className="space-y-2">
                 <Label>Taluk <span className="text-red-500">*</span></Label>
