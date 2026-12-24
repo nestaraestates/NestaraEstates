@@ -2,7 +2,14 @@
 
 ## Project State: Nestara Estates (Monorepo: Expo + Next.js + Supabase)
 
-### Recent Accomplishments (Latest Session)
+### Latest Update (Dec 24, 2026 — Bengaluru Web Presentation Redesign)
+- **Live Production (`nestara-estates-web`)**: `https://nestara-estates-web.vercel.app` (merged to `main` at `39708781e44a9c596ad8b85cfc30385328d24357`; `nestara-estates-admin` unaffected/`inactive`).
+- **Visual System & Config**: Centralized Bengaluru contact (`+91 99011 17057`, `+91 79967 74541`, `nestaraestates@gmail.com`), localities (`Whitefield`, `Sarjapur Road`, `Electronic City`, `Hebbal`, `Devanahalli`, `Hoskote`, `KR Puram`, `Kolar Road`), RERA-pending notice, verification checklist, and `Website by PawarClick` credit in `apps/web/src/config/site.ts`. Warm Ivory / Charcoal / Deep Emerald / Brass theme with `Playfair_Display` headings and `Geist` sans UI/numerals.
+- **Zero 3D in Web Bundle**: Removed all Three.js / 3D UI imports from active routes (`page.tsx`, `DiscoveryListingView.tsx`, `property/[id]/page.tsx`, `build-your-home/page.tsx`) while keeping `apps/web/src/components/3d/*` untouched on disk; verified `ZERO_THREE_IN_CHUNKS` in `.next/static/chunks/`.
+- **Combined Header + Body + UX Fixes**: Restored original header links/icons (`Bengaluru`, `Buy`, `Rent`, `Commercial`, `Build Home`, `Hire Pros`, `Join as Pro`/`Pro Dashboard`, `Tools`, `Get App`, `List Your Property`, `Log in` / user avatar & bell/inbox/logout), added `footer.tsx`, `privacy/page.tsx`, `StickyContactBar.tsx` (auto-hiding on auth/dashboard/property & footer), `listingFormat.ts` presentation helpers, balanced 2-photo gallery, seeded EMI & Rent-vs-Buy calculators, `Seller Inbox` dashboard tab, Google `full_name` fallback, `card.tsx` spacing fix, Bengaluru-centered `LocationPickerClient.tsx`, and route `loading.tsx` skeletons.
+- **Untouched Boundaries**: Zero changes to `supabase/`, `apps/admin/`, `apps/mobile/`, `apps/web/src/app/api/`, `apps/web/src/app/actions/`, `apps/web/src/middleware.ts`, auth, or DB schema.
+
+### Recent Accomplishments (Nov 10, 2026 Session)
 1. **Security Audit & Dependency Upgrades**:
    - Fixed 81 of 82 package vulnerabilities across the monorepo (eliminated all 6 Critical, 28 High, and 37 Moderate advisories; the only remaining 1 is an unpatched upstream advisory for `deepmerge` in `@expo/config`).
    - Upgraded Next.js from `16.3.2` to `16.4.6` in `apps/web` and `apps/admin`, remediating unauthenticated Remote Code Execution and SSRF advisories.
