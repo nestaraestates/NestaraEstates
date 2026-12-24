@@ -5,6 +5,12 @@ import { Button } from '@/components/ui/button'
 import { FavoriteButton } from './FavoriteButton'
 import { CompareToggleButton } from './CompareToggleButton'
 import { formatIndianCurrencyShort } from '@/lib/formatPrice'
+import {
+  extractDisplayAreaSqft,
+  formatDisplayLocation,
+  formatDisplayTitle,
+  resolveEffectiveVerification,
+} from '@/lib/listingFormat'
 
 interface PropertyCardProps {
   id: string
@@ -20,11 +26,13 @@ interface PropertyCardProps {
   purpose: 'BUY' | 'RENT'
   propertyType?: string | null
   verificationStatus?: string | null
+  verificationChecks?: Record<string, unknown> | null
   isFavorited?: boolean
 }
 
-function formatLandOrArea(areaSqft: number, isLand: boolean): string {
+function formatLandOrArea(areaSqft: number, isLand: boolean, customLabel?: string): string {
   if (!areaSqft || areaSqft <= 0) return 'Area on request'
+  if (customLabel) return customLabel
   if (isLand && areaSqft >= 43560) {
     const acres = areaSqft / 43560
     return `${acres.toLocaleString('en-IN', { maximumFractionDigits: 2 })} Acres`
@@ -50,14 +58,11 @@ export function PropertyCard({
   purpose,
   propertyType,
   verificationStatus,
+  verificationChecks,
   isFavorited = false,
 }: PropertyCardProps) {
-  const displayLocation = location.includes('|') ? location.split('|')[1].trim() : location.trim()
-  const cleanCity = city.trim()
-  const finalLocationText =
-    displayLocation.toLowerCase() === cleanCity.toLowerCase()
-      ? displayLocation
-      : `${displayLocation}, ${cleanCity}`
+  const cleanTitle = formatDisplayTitle(title)
+  const finalLocationText = formatDisplayLocation(location, city)
 
   const formattedPrice = price > 0 ? formatIndianCurrencyShort(price) : 'Price on Request'
   const normalizedType = (propertyType || '').toUpperCase()
@@ -79,35 +84,51 @@ export function PropertyCard({
                 ? 'Plot / Land'
                 : 'Property'
 
-  const pricePerSqft =
-    price > 0 && area > 0 ? Math.round(price / area).toLocaleString('en-IN') : null
+  const areaInfo = extractDisplayAreaSqft(area, cleanTitle)
+  const effectiveArea = areaInfo.sqft
 
-  const verifiedFlag = isVerified || verificationStatus === 'VERIFIED'
+  const rateText =
+    price > 0 && effectiveArea > 0
+      ? isLandOrPlot && effectiveArea >= 43560
+        ? `${formatIndianCurrencyShort(Math.round(price / (effectiveArea / 43560)))} / Acre`
+        : `₹${Math.round(price / effectiveArea).toLocaleString('en-IN')} / sq.ft`
+      : null
+
+  const { isVerified: effectiveVerified } = resolveEffectiveVerification({
+    is_verified: isVerified,
+    verification_status: verificationStatus,
+    verification_checks: verificationChecks,
+  })
 
   // Build clean non-zero spec pills so 0 BHK / 0 Bath / 0 sqft never look broken
   const specs: { label: string; icon: typeof BedDouble }[] = []
   if (isLandOrPlot) {
     specs.push({ label: typeLabel, icon: Compass })
-    specs.push({ label: formatLandOrArea(area, true), icon: Square })
-    if (pricePerSqft) {
-      specs.push({ label: `₹${pricePerSqft}/sqft`, icon: MapPin })
+    specs.push({
+      label: formatLandOrArea(effectiveArea, true, areaInfo.customLabel),
+      icon: Square,
+    })
+    if (rateText) {
+      specs.push({ label: rateText, icon: MapPin })
     }
   } else {
     if (bhk > 0) specs.push({ label: `${bhk} BHK`, icon: BedDouble })
     if (bathrooms > 0) specs.push({ label: `${bathrooms} Bath`, icon: Bath })
-    if (area > 0) specs.push({ label: `${area.toLocaleString('en-IN')} sq.ft`, icon: Square })
+    if (effectiveArea > 0) {
+      specs.push({ label: `${effectiveArea.toLocaleString('en-IN')} sq.ft`, icon: Square })
+    }
     if (specs.length === 0) {
       specs.push({ label: typeLabel, icon: Compass })
     }
   }
 
   return (
-    <Card className="group flex flex-col overflow-hidden rounded-2xl border border-surface-200 bg-white arch-elevation-1 arch-transition hover:arch-elevation-3 hover:-translate-y-0.5 hover:border-brand-300 dark:border-surface-800 dark:bg-surface-900 dark:hover:border-brand-700 relative">
+    <Card className="group flex flex-col overflow-hidden rounded-2xl border border-surface-200 bg-white arch-elevation-1 arch-transition hover:arch-elevation-3 hover:-translate-y-0.5 hover:border-brand-300 dark:border-surface-800 dark:bg-surface-900 dark:hover:border-brand-700 relative py-0 gap-0">
       {/* 4:3 Image Frame */}
       <div className="relative aspect-[4/3] w-full overflow-hidden bg-surface-100 dark:bg-surface-800">
         <img
           src={imageUrl}
-          alt={title}
+          alt={cleanTitle}
           loading="lazy"
           decoding="async"
           className="h-full w-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-105"
@@ -152,14 +173,14 @@ export function PropertyCard({
                 <span className="text-xs font-medium text-surface-500"> / mo</span>
               )}
             </div>
-            {!isLandOrPlot && pricePerSqft && (
+            {!isLandOrPlot && rateText && (
               <p className="text-[11px] font-medium text-surface-500 tabular-nums">
-                ₹{pricePerSqft} / sq.ft
+                {rateText}
               </p>
             )}
           </div>
 
-          {verifiedFlag ? (
+          {effectiveVerified ? (
             <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wide text-brand-700 bg-brand-50 px-2.5 py-1 rounded-full border border-brand-200 dark:bg-brand-950/60 dark:text-brand-300 dark:border-brand-800 shrink-0">
               <ShieldCheck className="h-3.5 w-3.5" /> Verified
             </span>
@@ -171,7 +192,7 @@ export function PropertyCard({
         </div>
 
         <h3 className="mb-3 line-clamp-2 text-base font-bold text-surface-900 dark:text-white leading-snug group-hover:text-brand-700 dark:group-hover:text-brand-300 transition-colors">
-          {title}
+          {cleanTitle}
         </h3>
 
         <div

@@ -38,7 +38,7 @@ export default async function RentPropertiesPage({
   let query = supabase
     .from('properties')
     .select(`
-      id, title, price, location, city, bhk, bathrooms, area_sqft, is_verified, verification_status, type, purpose,
+      id, title, price, location, city, bhk, bathrooms, area_sqft, is_verified, verification_status, verification_checks, type, purpose,
       property_media ( url, media_type )
     `)
     .eq('purpose', 'RENT')

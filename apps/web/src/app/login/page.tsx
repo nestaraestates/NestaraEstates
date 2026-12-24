@@ -7,7 +7,7 @@ import { LoginForm } from './LoginForm'
 import { AuthArchitecturalShell } from '@/components/auth/AuthArchitecturalShell'
 
 export const metadata = {
-  title: 'Sign In | Nestara Estates',
+  title: 'Sign In',
   description: 'Log in to your Nestara Estates account to save properties and connect with owners.',
   robots: {
     index: false,

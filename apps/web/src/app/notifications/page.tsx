@@ -1,3 +1,4 @@
+import type { Metadata } from 'next'
 import { createClient } from '@/utils/supabase/server'
 import { redirect } from 'next/navigation'
 import { revalidatePath } from 'next/cache'
@@ -9,6 +10,10 @@ import {
 } from '@/components/design-system/ArchitecturalSurface'
 
 export const dynamic = 'force-dynamic'
+
+export const metadata: Metadata = {
+  title: 'Notifications',
+}
 
 export default async function NotificationsPage() {
   const supabase = await createClient()
@@ -50,12 +55,13 @@ export default async function NotificationsPage() {
   return (
     <div className="min-h-screen bg-surface-50 dark:bg-surface-950">
       <div className="border-b border-surface-200/80 dark:border-surface-800/80 bg-white/80 dark:bg-surface-900/50 backdrop-blur-sm">
-        <div className="container mx-auto px-4 py-8 max-w-3xl flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="container mx-auto px-4 py-7 max-w-3xl flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-center gap-3.5">
-            <div className="bg-brand-100 dark:bg-brand-950/60 text-brand-600 dark:text-brand-400 p-3.5 rounded-2xl arch-elevation-1">
-              <BellRing className="h-7 w-7" />
+            <div className="bg-brand-50 dark:bg-brand-950/60 text-brand-700 dark:text-brand-300 p-3.5 rounded-2xl border border-brand-200 dark:border-brand-800">
+              <BellRing className="h-6 w-6" />
             </div>
             <ArchitecturalSectionHeader
+              as="h1"
               eyebrow="Activity Feed"
               title="Notifications"
               description="Updates, verification alerts, and account activity"
@@ -76,17 +82,25 @@ export default async function NotificationsPage() {
         </div>
       </div>
 
-      <div className="container mx-auto px-4 py-8 max-w-3xl">
-        <ArchitecturalPanel elevation="2" className="p-5 min-h-[400px]">
+      <div className="container mx-auto px-4 py-7 max-w-3xl">
+        <ArchitecturalPanel elevation="2" className="p-5 min-h-[240px]">
           {!notifications || notifications.length === 0 ? (
-            <div className="flex flex-col items-center justify-center text-center h-[350px]">
-              <div className="bg-surface-100 dark:bg-surface-800 rounded-2xl p-4 mb-4">
-                <BellRing className="h-12 w-12 text-surface-300" />
+            <div className="flex flex-col items-center justify-center text-center py-8 px-4">
+              <div className="bg-surface-100 dark:bg-surface-800 rounded-2xl p-3.5 mb-3">
+                <BellRing className="h-9 w-9 text-surface-300" />
               </div>
-              <h2 className="text-xl font-bold text-surface-900 dark:text-white mb-2">
+              <h2 className="text-lg font-bold text-surface-900 dark:text-white mb-1.5">
                 You&apos;re all caught up!
               </h2>
-              <p className="text-surface-500">There are no new notifications for your account.</p>
+              <p className="text-sm text-surface-500 mb-4">
+                No unread notifications on your account right now.
+              </p>
+              <Link
+                href="/buy"
+                className="inline-flex items-center gap-1.5 text-sm font-semibold text-brand-700 hover:underline dark:text-brand-300"
+              >
+                Explore Verified Listings <ArrowRight className="h-4 w-4" />
+              </Link>
             </div>
           ) : (
             <div className="space-y-3">
@@ -104,15 +118,15 @@ export default async function NotificationsPage() {
                   className={`p-5 ${
                     notif.is_read
                       ? ''
-                      : 'bg-amber-50/50 dark:bg-amber-950/20 border-amber-200 dark:border-amber-900'
+                      : 'bg-brass-50/50 dark:bg-brass-700/15 border-brass-200 dark:border-brass-600/40'
                   }`}
                 >
                   <div className="flex items-start gap-4">
                     <div
                       className={`p-2.5 rounded-xl mt-0.5 ${
                         notif.title.includes('Message')
-                          ? 'bg-amber-100 text-amber-600 dark:bg-amber-950/50 dark:text-amber-400'
-                          : 'bg-emerald-100 text-emerald-600 dark:bg-emerald-950/50 dark:text-emerald-400'
+                          ? 'bg-brass-50 text-brass-600 dark:bg-brass-700/20 dark:text-brass-300'
+                          : 'bg-brand-50 text-brand-600 dark:bg-brand-950/50 dark:text-brand-300'
                       }`}
                     >
                       {notif.title.includes('Message') ? (
@@ -127,7 +141,7 @@ export default async function NotificationsPage() {
                           className={`text-base font-bold ${
                             notif.is_read
                               ? 'text-surface-900 dark:text-white'
-                              : 'text-amber-900 dark:text-amber-300'
+                              : 'text-brass-700 dark:text-brass-300'
                           }`}
                         >
                           {notif.title}

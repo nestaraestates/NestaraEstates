@@ -3,7 +3,7 @@ import Link from 'next/link'
 import { SITE_CONFIG } from '@/config/site'
 
 export const metadata: Metadata = {
-  title: 'Privacy Policy - Nestara Estates',
+  title: 'Privacy Policy',
   description:
     'General website privacy policy for Nestara Estates explaining how enquiry, account, and contact information is handled.',
   alternates: {

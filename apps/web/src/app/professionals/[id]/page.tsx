@@ -20,13 +20,13 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
 
   if (!pro) {
     return {
-      title: 'Professional Not Found | Nestara Estates',
+      title: 'Professional Not Found',
     }
   }
 
   const name = pro.company_name || pro.profiles?.full_name || 'Verified Professional'
   const role = pro.sub_category ? `${pro.category} (${pro.sub_category})` : pro.category
-  const title = `${name} - ${role} | Nestara Estates`
+  const title = `${name} - ${role}`
   const description = `Hire ${name}, verified ${role} on Nestara Estates. Experience: ${pro.years_experience || 0}+ years. Service radius: ${pro.service_radius_km || 50} km. View portfolio and reviews.`
 
   return {

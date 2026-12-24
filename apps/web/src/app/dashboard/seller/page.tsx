@@ -1,3 +1,4 @@
+import type { Metadata } from 'next'
 import { createClient } from '@/utils/supabase/server'
 import { CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { PropertyCard } from '@/components/properties/PropertyCard'
@@ -5,9 +6,14 @@ import { Button } from '@/components/ui/button'
 import Link from 'next/link'
 import { SellerDirectChat } from '@/components/seller/SellerDirectChat'
 import { ArchitecturalPanel } from '@/components/design-system/ArchitecturalSurface'
-import { Building2, ShieldCheck, MessageSquare, Plus } from 'lucide-react'
+import { Building2, ShieldCheck, MessageSquare, Plus, Store } from 'lucide-react'
+import { formatDisplayTitle, resolveEffectiveVerification } from '@/lib/listingFormat'
 
 export const dynamic = 'force-dynamic'
+
+export const metadata: Metadata = {
+  title: 'Seller Dashboard',
+}
 
 export default async function SellerDashboard({
   searchParams,
@@ -30,7 +36,7 @@ export default async function SellerDashboard({
     supabase
       .from('properties')
       .select(`
-        id, title, price, location, city, bhk, bathrooms, area_sqft, is_verified, purpose, status,
+        id, title, price, location, city, bhk, bathrooms, area_sqft, is_verified, verification_status, verification_checks, type, purpose, status,
         property_media ( url, media_type )
       `)
       .eq('owner_id', user.id)
@@ -43,26 +49,52 @@ export default async function SellerDashboard({
   ])
 
   const listingCount = properties?.length ?? 0
-  const verifiedCount = properties?.filter((p) => p.is_verified).length ?? 0
+  const verifiedCount =
+    properties?.filter((p) => resolveEffectiveVerification(p).isVerified).length ?? 0
   const leadCount = enquiries?.length ?? 0
 
   return (
-    <div className="space-y-6">
+    <div key={tab} className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-surface-100 dark:border-surface-800">
         <div>
           <span className="text-[11px] font-bold uppercase tracking-wider text-brand-600 dark:text-brand-400">
             Seller Experience
           </span>
-          <h1 className="text-2xl font-black text-surface-900 dark:text-white tracking-tight mt-0.5">
+          <h1 className="font-serif-display text-2xl sm:text-3xl font-semibold text-surface-900 dark:text-white tracking-tight mt-0.5">
             {tab === 'inbox' ? 'Seller Inbox' : 'My Listings'}
           </h1>
         </div>
-        <Link href="/list-property">
-          <Button className="bg-brand-600 hover:bg-brand-700 text-white rounded-xl shadow-sm font-bold">
-            <Plus className="h-4 w-4 mr-1.5" />
-            Add New Property
-          </Button>
-        </Link>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <Link
+            href="/dashboard/seller?tab=listings"
+            className={`inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-bold transition-colors ${
+              tab !== 'inbox'
+                ? 'border-brand-300 bg-brand-50 text-brand-700 dark:border-brand-700 dark:bg-brand-950/50 dark:text-brand-300'
+                : 'border-surface-200 dark:border-surface-800 text-surface-600 dark:text-surface-400'
+            }`}
+          >
+            <Building2 className="h-3.5 w-3.5" />
+            <span>My Listings</span>
+          </Link>
+          <Link
+            href="/dashboard/seller?tab=inbox"
+            className={`inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-bold transition-colors ${
+              tab === 'inbox'
+                ? 'border-brand-300 bg-brand-50 text-brand-700 dark:border-brand-700 dark:bg-brand-950/50 dark:text-brand-300'
+                : 'border-surface-200 dark:border-surface-800 text-surface-600 dark:text-surface-400'
+            }`}
+          >
+            <Store className="h-3.5 w-3.5" />
+            <span>Seller Inbox ({leadCount})</span>
+          </Link>
+          <Link href="/list-property">
+            <Button className="h-10 bg-brand-600 hover:bg-brand-700 text-white rounded-xl shadow-sm font-semibold">
+              <Plus className="h-4 w-4 mr-1.5" />
+              Add Property
+            </Button>
+          </Link>
+        </div>
       </div>
 
       {/* Summary KPI Row */}
@@ -78,7 +110,7 @@ export default async function SellerDashboard({
         </ArchitecturalPanel>
 
         <ArchitecturalPanel elevation="1" className="p-4 flex items-center gap-3">
-          <div className="p-2 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 text-emerald-600 dark:text-emerald-400">
+          <div className="p-2 rounded-xl bg-brand-50 dark:bg-brand-950/50 text-brand-600 dark:text-brand-400">
             <ShieldCheck className="h-5 w-5" />
           </div>
           <div>
@@ -88,7 +120,7 @@ export default async function SellerDashboard({
         </ArchitecturalPanel>
 
         <ArchitecturalPanel elevation="1" className="p-4 flex items-center gap-3">
-          <div className="p-2 rounded-xl bg-amber-50 dark:bg-amber-950/50 text-amber-600 dark:text-amber-400">
+          <div className="p-2 rounded-xl bg-brass-50 dark:bg-brass-700/20 text-brass-600 dark:text-brass-300">
             <MessageSquare className="h-5 w-5" />
           </div>
           <div>
@@ -98,7 +130,7 @@ export default async function SellerDashboard({
         </ArchitecturalPanel>
       </div>
 
-      {tab === 'listings' && (
+      {tab !== 'inbox' && (
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {properties?.map((property: {
             id: string
@@ -110,15 +142,18 @@ export default async function SellerDashboard({
             bathrooms: number | null
             area_sqft: number | null
             is_verified: boolean
+            verification_status?: string | null
+            verification_checks?: Record<string, unknown> | null
+            type?: string | null
             purpose: 'BUY' | 'RENT'
             status: string
             property_media?: { url: string; media_type: string }[] | null
           }) => (
             <div key={property.id} className="relative space-y-3">
-              <div className="absolute top-3 left-24 z-20">
+              <div className="absolute top-3 right-14 z-20">
                 <span
                   className={`px-2.5 py-1 text-[10px] font-bold rounded-full text-white shadow-sm ${
-                    property.status === 'AVAILABLE' ? 'bg-emerald-600' : 'bg-red-600'
+                    property.status === 'AVAILABLE' ? 'bg-brand-600' : 'bg-red-600'
                   }`}
                 >
                   {property.status}
@@ -136,9 +171,12 @@ export default async function SellerDashboard({
                 area={property.area_sqft || 0}
                 imageUrl={
                   property.property_media?.find((m) => m.media_type === 'IMAGE')?.url ||
-                  'https://images.unsplash.com/photo-1564013799919-ab600027ffc6?auto=format&fit=crop&q=80&w=800'
+                  '/showcase/build-4-final.webp'
                 }
-                isVerified={property.is_verified}
+                isVerified={property.is_verified || property.verification_status === 'VERIFIED'}
+                verificationStatus={property.verification_status}
+                verificationChecks={property.verification_checks}
+                propertyType={property.type ?? null}
                 purpose={property.purpose}
               />
 
@@ -149,10 +187,13 @@ export default async function SellerDashboard({
           ))}
 
           {(!properties || properties.length === 0) && (
-            <ArchitecturalPanel elevation="1" className="col-span-full border-dashed border-2 py-12 text-center">
-              <p className="text-surface-500 mb-4">You haven&apos;t listed any properties yet.</p>
+            <ArchitecturalPanel elevation="1" className="col-span-full border-dashed border-2 py-8 px-5 text-center">
+              <Building2 className="h-9 w-9 text-surface-300 mx-auto mb-3" />
+              <p className="text-surface-600 dark:text-surface-400 text-sm mb-4">
+                You haven&apos;t listed any properties yet.
+              </p>
               <Link href="/list-property">
-                <Button variant="outline" className="rounded-xl font-bold">
+                <Button className="bg-brand-600 hover:bg-brand-700 text-white rounded-xl font-semibold h-10 px-5">
                   List a Property Now
                 </Button>
               </Link>
@@ -165,19 +206,27 @@ export default async function SellerDashboard({
         <div className="space-y-4">
           <ArchitecturalPanel
             elevation="1"
-            className="p-5 bg-amber-50/70 dark:bg-amber-950/20 border-amber-200 dark:border-amber-900/50"
+            className="p-5 bg-brass-50/70 dark:bg-brass-700/15 border-brass-200 dark:border-brass-600/40"
           >
-            <h3 className="font-bold text-amber-800 dark:text-amber-400 mb-1.5">
+            <h3 className="font-bold text-brass-700 dark:text-brass-300 mb-1">
               Nestara Negotiation Shield Active
             </h3>
-            <p className="text-sm text-amber-700 dark:text-amber-500">
-              We protect your privacy. Nestara Agents handle all direct communication, filtering out spam and lowball offers so you only see serious buyers.
+            <p className="text-sm text-surface-700 dark:text-surface-300">
+              We protect your privacy. Nestara Agents handle direct buyer screening and verification queries before sharing qualified offers.
             </p>
           </ArchitecturalPanel>
 
           {!enquiries || enquiries.length === 0 ? (
-            <ArchitecturalPanel elevation="1" className="border-dashed border-2 py-12 text-center">
-              <p className="text-surface-500">No active leads at the moment.</p>
+            <ArchitecturalPanel elevation="1" className="border-dashed border-2 py-8 px-5 text-center">
+              <MessageSquare className="h-9 w-9 text-surface-300 mx-auto mb-3" />
+              <p className="text-surface-600 dark:text-surface-400 text-sm mb-4">
+                No buyer leads received yet.
+              </p>
+              <Link href="/dashboard/seller?tab=listings">
+                <Button variant="outline" className="rounded-xl font-semibold h-10 px-5">
+                  View My Listings
+                </Button>
+              </Link>
             </ArchitecturalPanel>
           ) : (
             enquiries.map((enq: {
@@ -200,11 +249,11 @@ export default async function SellerDashboard({
                           href={`/property/${enq.property_id}`}
                           className="text-brand-600 dark:text-brand-400 hover:underline font-semibold"
                         >
-                          {enq.properties?.title}
+                          {formatDisplayTitle(enq.properties?.title)}
                         </Link>
                       </p>
                     </div>
-                    <span className="px-3 py-1 bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400 font-bold text-xs rounded-full uppercase">
+                    <span className="px-3 py-1 bg-brass-50 text-brass-700 border border-brass-200 dark:bg-brass-700/20 dark:text-brass-300 font-bold text-xs rounded-full uppercase">
                       {enq.status || 'Nestara Agent Reviewing'}
                     </span>
                   </div>
@@ -212,9 +261,9 @@ export default async function SellerDashboard({
                 <CardContent className="pt-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
                   <div>
                     <p className="text-sm text-surface-600 dark:text-surface-400">
-                      A Nestara professional is currently managing this lead. We will call you directly when an official offer is ready to review.
+                      A Nestara advisor is handling this lead and will coordinate directly when ready.
                     </p>
-                    <p className="text-xs text-surface-400 mt-2 mb-4 sm:mb-0 tabular-nums">
+                    <p className="text-xs text-surface-400 mt-2 mb-2 sm:mb-0 tabular-nums">
                       Received: {new Date(enq.created_at).toLocaleDateString()}
                     </p>
                   </div>

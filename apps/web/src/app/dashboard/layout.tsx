@@ -24,7 +24,7 @@ export default function DashboardLayout({
         </Suspense>
 
         <main className="flex-1 min-w-0">
-          <ArchitecturalPanel elevation="2" className="p-5 sm:p-7 min-h-[620px]">
+          <ArchitecturalPanel elevation="2" className="p-5 sm:p-7 min-h-[360px]">
             {children}
           </ArchitecturalPanel>
         </main>

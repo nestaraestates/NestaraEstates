@@ -7,17 +7,18 @@ import { Label } from '@/components/ui/label'
 import { formatIndianCurrencyShort } from '@/lib/formatPrice'
 
 export function EmiCalculator({ defaultPrice = 5000000 }: { defaultPrice?: number }) {
-  const [price, setPrice] = useState<number | ''>(defaultPrice)
-  const [downPayment, setDownPayment] = useState<number | ''>('')
-  const [interestRate, setInterestRate] = useState<number | ''>('')
-  const [tenureYears, setTenureYears] = useState<number | ''>('')
+  const safeDefaultPrice = defaultPrice > 0 ? defaultPrice : 5000000
+  const [price, setPrice] = useState<number | ''>(safeDefaultPrice)
+  const [downPayment, setDownPayment] = useState<number | ''>(Math.round(safeDefaultPrice * 0.2))
+  const [interestRate, setInterestRate] = useState<number | ''>(8.5)
+  const [tenureYears, setTenureYears] = useState<number | ''>(20)
 
   const p = Number(price) || 0
   const dp = Number(downPayment) || 0
   const ir = Number(interestRate) || 0
   const ty = Number(tenureYears) || 0
 
-  const principal = p - dp
+  const principal = Math.max(0, p - dp)
   const r = ir / 12 / 100
   const n = ty * 12
 
@@ -58,7 +59,7 @@ export function EmiCalculator({ defaultPrice = 5000000 }: { defaultPrice?: numbe
             </div>
             <div className="space-y-1.5">
               <Label className="text-xs font-semibold uppercase tracking-wider text-surface-500">
-                Down Payment (₹)
+                Down Payment (₹ · 20% default)
               </Label>
               <Input
                 type="number"
@@ -79,7 +80,7 @@ export function EmiCalculator({ defaultPrice = 5000000 }: { defaultPrice?: numbe
                   className="h-11 rounded-xl tabular-nums"
                   value={interestRate}
                   onChange={(e) => setInterestRate(e.target.value === '' ? '' : Number(e.target.value))}
-                  placeholder="e.g. 8.5"
+                  placeholder="8.5"
                 />
               </div>
               <div className="space-y-1.5">
@@ -91,7 +92,7 @@ export function EmiCalculator({ defaultPrice = 5000000 }: { defaultPrice?: numbe
                   className="h-11 rounded-xl tabular-nums"
                   value={tenureYears}
                   onChange={(e) => setTenureYears(e.target.value === '' ? '' : Number(e.target.value))}
-                  placeholder="e.g. 20"
+                  placeholder="20"
                 />
               </div>
             </div>
@@ -112,7 +113,7 @@ export function EmiCalculator({ defaultPrice = 5000000 }: { defaultPrice?: numbe
               <div className="flex justify-between border-b border-brand-200/60 pb-2 dark:border-brand-800/60">
                 <span className="text-surface-600 dark:text-surface-400">Loan Principal</span>
                 <span className="font-semibold tabular-nums">
-                  {formatCurrency((Number(price) || 0) - (Number(downPayment) || 0))}
+                  {formatCurrency(principal)}
                 </span>
               </div>
               <div className="flex justify-between border-b border-brand-200/60 pb-2 dark:border-brand-800/60">

@@ -4,14 +4,30 @@ import { usePathname } from 'next/navigation'
 import { Phone, MessageCircle, CalendarCheck } from 'lucide-react'
 import { SITE_CONFIG, buildWhatsAppUrl } from '@/config/site'
 
+const HIDDEN_PREFIXES = [
+  '/admin',
+  '/property/',
+  '/login',
+  '/signup',
+  '/forgot-password',
+  '/verify-reset-code',
+  '/update-password',
+  '/onboarding',
+  '/dashboard',
+  '/inbox',
+  '/notifications',
+  '/list-property',
+  '/edit-property',
+]
+
 /**
  * Global no-login-wall Call, WhatsApp, and Book Site Visit floating action bar.
- * Hidden on /admin and on /property/[id] where the property-specific sticky bar renders.
+ * Shown on public discovery/marketing pages; hidden on auth, account, and property detail views.
  */
 export function StickyContactBar() {
   const pathname = usePathname()
 
-  if (pathname?.startsWith('/admin') || pathname?.startsWith('/property/')) {
+  if (pathname && HIDDEN_PREFIXES.some((prefix) => pathname.startsWith(prefix))) {
     return null
   }
 
@@ -50,7 +66,7 @@ export function StickyContactBar() {
         </a>
       </div>
 
-      {/* Mobile Compact Sticky Strip above Bottom Nav (clears elevated Sell button) */}
+      {/* Mobile Compact Sticky Strip above Bottom Nav */}
       <div className="md:hidden fixed bottom-[80px] left-2.5 right-2.5 z-40 grid grid-cols-3 gap-1.5 rounded-2xl border border-surface-200/90 bg-white/96 p-1.5 shadow-lg backdrop-blur-md dark:border-surface-800 dark:bg-surface-900/96">
         <a
           href={SITE_CONFIG.contact.primaryPhoneHref}

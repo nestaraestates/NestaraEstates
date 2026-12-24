@@ -1,6 +1,6 @@
 'use client'
 
-import { User, Heart, Building, MessageSquare, Inbox } from 'lucide-react'
+import { User, Heart, Building, MessageSquare, Inbox, Store } from 'lucide-react'
 import Link from 'next/link'
 import { usePathname, useSearchParams } from 'next/navigation'
 import { ArchitecturalPanel } from '@/components/design-system/ArchitecturalSurface'
@@ -10,11 +10,12 @@ export function DashboardSidebar() {
   const searchParams = useSearchParams()
   const tab = searchParams.get('tab')
 
-  const isActive = (path: string, expectedTab?: string) => {
+  const isActive = (path: string, expectedTab?: string, isDefaultTab?: boolean) => {
+    if (pathname !== path) return false
     if (expectedTab) {
-      return pathname === path && tab === expectedTab
+      return tab === expectedTab || (Boolean(isDefaultTab) && !tab)
     }
-    return pathname === path && !tab
+    return !tab
   }
 
   const navItemClass = (active: boolean) =>
@@ -31,7 +32,7 @@ export function DashboardSidebar() {
           <span className="text-[11px] font-bold uppercase tracking-wider text-brand-600 dark:text-brand-400">
             Workspace
           </span>
-          <h2 className="text-2xl font-black text-surface-900 dark:text-white tracking-tight mt-0.5">
+          <h2 className="font-serif-display text-2xl font-semibold text-surface-900 dark:text-white tracking-tight mt-0.5">
             My Account
           </h2>
           <p className="text-surface-500 dark:text-surface-400 text-xs mt-1">
@@ -49,8 +50,8 @@ export function DashboardSidebar() {
             Saved Properties
           </Link>
 
-          <Link href="/dashboard/buyer?tab=enquiries" className={navItemClass(isActive('/dashboard/buyer', 'enquiries'))}>
-            <MessageSquare className={`h-4 w-4 ${isActive('/dashboard/buyer', 'enquiries') ? 'text-brand-600 dark:text-brand-400' : 'text-surface-400'}`} />
+          <Link href="/dashboard/buyer?tab=enquiries" className={navItemClass(isActive('/dashboard/buyer', 'enquiries', true))}>
+            <MessageSquare className={`h-4 w-4 ${isActive('/dashboard/buyer', 'enquiries', true) ? 'text-brand-600 dark:text-brand-400' : 'text-surface-400'}`} />
             My Enquiries
           </Link>
 
@@ -63,9 +64,14 @@ export function DashboardSidebar() {
             Selling &amp; Leasing
           </div>
 
-          <Link href="/dashboard/seller?tab=listings" className={navItemClass(isActive('/dashboard/seller', 'listings'))}>
-            <Building className={`h-4 w-4 ${isActive('/dashboard/seller', 'listings') ? 'text-brand-600 dark:text-brand-400' : 'text-surface-400'}`} />
+          <Link href="/dashboard/seller?tab=listings" className={navItemClass(isActive('/dashboard/seller', 'listings', true))}>
+            <Building className={`h-4 w-4 ${isActive('/dashboard/seller', 'listings', true) ? 'text-brand-600 dark:text-brand-400' : 'text-surface-400'}`} />
             My Listings
+          </Link>
+
+          <Link href="/dashboard/seller?tab=inbox" className={navItemClass(isActive('/dashboard/seller', 'inbox'))}>
+            <Store className={`h-4 w-4 ${isActive('/dashboard/seller', 'inbox') ? 'text-brand-600 dark:text-brand-400' : 'text-surface-400'}`} />
+            Seller Inbox
           </Link>
 
           <div className="text-[11px] font-bold text-surface-400 uppercase tracking-wider px-3 mt-5 mb-1">

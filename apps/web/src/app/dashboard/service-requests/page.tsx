@@ -1,3 +1,4 @@
+import type { Metadata } from 'next'
 import { createClient } from '@/utils/supabase/server'
 import Link from 'next/link'
 import { HardHat, MapPin, Calendar, IndianRupee, FileText } from 'lucide-react'
@@ -5,6 +6,10 @@ import { DeleteRequestButton } from './DeleteRequestButton'
 import { ArchitecturalPanel } from '@/components/design-system/ArchitecturalSurface'
 
 export const dynamic = 'force-dynamic'
+
+export const metadata: Metadata = {
+  title: 'Service Requests',
+}
 
 export default async function ServiceRequestsDashboard() {
   const supabase = await createClient()
@@ -28,7 +33,7 @@ export default async function ServiceRequestsDashboard() {
         <span className="text-[11px] font-bold uppercase tracking-wider text-brand-600 dark:text-brand-400">
           Build &amp; Services
         </span>
-        <h1 className="text-2xl font-black text-surface-900 dark:text-white tracking-tight mt-0.5">
+        <h1 className="font-serif-display text-2xl sm:text-3xl font-semibold text-surface-900 dark:text-white tracking-tight mt-0.5">
           My Service Requests
         </h1>
       </div>
@@ -83,15 +88,15 @@ export default async function ServiceRequestsDashboard() {
         ))}
 
         {(!requests || requests.length === 0) && (
-          <ArchitecturalPanel elevation="1" className="py-12 px-6 text-center flex flex-col items-center">
-            <HardHat className="w-12 h-12 text-surface-300 mb-4" />
-            <h3 className="text-lg font-bold text-surface-900 dark:text-white mb-2">No Requests Yet</h3>
-            <p className="text-surface-500 dark:text-surface-400 mb-6 max-w-sm">
+          <ArchitecturalPanel elevation="1" className="py-8 px-5 text-center flex flex-col items-center">
+            <HardHat className="w-10 h-10 text-surface-300 mb-3" />
+            <h3 className="text-base font-bold text-surface-900 dark:text-white mb-1.5">No Service Requests Yet</h3>
+            <p className="text-surface-500 dark:text-surface-400 text-sm mb-5 max-w-sm">
               You haven&apos;t submitted any home building or professional service requests.
             </p>
             <Link
               href="/build-your-home"
-              className="px-6 py-2.5 bg-brand-600 text-white font-bold rounded-xl hover:bg-brand-700 transition-colors"
+              className="px-5 py-2.5 bg-brand-600 text-white text-sm font-semibold rounded-xl hover:bg-brand-700 transition-colors"
             >
               Start a Project
             </Link>

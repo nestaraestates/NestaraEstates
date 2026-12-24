@@ -9,7 +9,7 @@ import { SignupForm } from './SignupForm'
 import { AuthArchitecturalShell } from '@/components/auth/AuthArchitecturalShell'
 
 export const metadata = {
-  title: 'Create Account | Nestara Estates',
+  title: 'Create Account',
   description: 'Join Nestara Estates to discover, save, and contact owners of premium properties.',
   robots: {
     index: false,

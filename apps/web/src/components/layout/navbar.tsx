@@ -18,6 +18,7 @@ export function Navbar() {
   const [user, setUser] = useState<SupabaseUser | null>(null)
   const [unreadCount, setUnreadCount] = useState(0)
   const [isProfessional, setIsProfessional] = useState(false)
+  const [profileName, setProfileName] = useState('')
   const [isLocationModalOpen, setIsLocationModalOpen] = useState(false)
   const supabase = createClient()
   const { location, isLocating } = useLocation()
@@ -27,20 +28,25 @@ export function Navbar() {
       const { data: { user } } = await supabase.auth.getUser()
       setUser(user)
       if (user) {
-        const { count } = await supabase
-          .from('notifications')
-          .select('*', { count: 'exact', head: true })
-          .eq('user_id', user.id)
-          .eq('is_read', false)
+        const [{ count }, { data: profile }] = await Promise.all([
+          supabase
+            .from('notifications')
+            .select('*', { count: 'exact', head: true })
+            .eq('user_id', user.id)
+            .eq('is_read', false),
+          supabase
+            .from('profiles')
+            .select('professional_type, full_name')
+            .eq('id', user.id)
+            .single(),
+        ])
         setUnreadCount(count || 0)
-
-        const { data: profile } = await supabase
-          .from('profiles')
-          .select('professional_type')
-          .eq('id', user.id)
-          .single()
-
         setIsProfessional(!!(profile?.professional_type && profile.professional_type.length > 0))
+        const googleName =
+          (typeof user.user_metadata?.full_name === 'string' && user.user_metadata.full_name.trim()) ||
+          (typeof user.user_metadata?.name === 'string' && user.user_metadata.name.trim()) ||
+          ''
+        setProfileName((profile?.full_name || googleName || '').trim())
       }
     }
     loadUser()
@@ -59,6 +65,12 @@ export function Navbar() {
 
   const displayCity =
     !location.city || location.city === 'Anywhere' ? SITE_CONFIG.city : location.city
+
+  const avatarUrl =
+    (typeof user?.user_metadata?.avatar_url === 'string' && user.user_metadata.avatar_url) ||
+    (typeof user?.user_metadata?.picture === 'string' && user.user_metadata.picture) ||
+    ''
+  const shortDisplayName = profileName ? profileName.split(' ')[0] : 'Account'
 
   return (
     <>
@@ -130,7 +142,7 @@ export function Navbar() {
             </Link>
 
             {user ? (
-              <div className="hidden md:flex items-center gap-2 shrink-0">
+              <div className="hidden md:flex items-center gap-1.5 shrink-0">
                 <NotificationBell initialCount={unreadCount} userId={user.id} />
                 <Link href="/inbox" aria-label="Inbox">
                   <Button
@@ -142,14 +154,23 @@ export function Navbar() {
                     <span className="sr-only">Inbox</span>
                   </Button>
                 </Link>
-                <Link href="/dashboard/buyer" aria-label="Dashboard">
+                <Link href="/dashboard/profile" aria-label="Account profile">
                   <Button
                     variant="ghost"
-                    size="icon"
-                    className="text-brass-600 hover:text-brass-700 dark:text-brass-400"
+                    className="h-9 px-2.5 gap-2 rounded-xl text-surface-800 hover:bg-surface-100 dark:text-surface-200 dark:hover:bg-surface-800"
                   >
-                    <User className="h-5 w-5" />
-                    <span className="sr-only">Dashboard</span>
+                    {avatarUrl ? (
+                      <img
+                        src={avatarUrl}
+                        alt={profileName || 'User'}
+                        className="h-6 w-6 rounded-full object-cover border border-surface-200"
+                      />
+                    ) : (
+                      <User className="h-4 w-4 text-brass-600 dark:text-brass-400" />
+                    )}
+                    <span className="text-xs font-semibold max-w-[90px] truncate hidden lg:inline">
+                      {shortDisplayName}
+                    </span>
                   </Button>
                 </Link>
                 <Button

@@ -13,7 +13,7 @@ export function Footer() {
   }
 
   return (
-    <footer className="border-t border-surface-200 bg-surface-900 text-surface-100 dark:border-surface-800 dark:bg-surface-950">
+    <footer className="border-t border-surface-200 bg-surface-900 text-surface-100 pb-36 md:pb-0 dark:border-surface-800 dark:bg-surface-950">
       <div className="container mx-auto max-w-7xl px-4 py-12 sm:py-16">
         <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
           {/* Brand & Legal Status */}

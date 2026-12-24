@@ -125,6 +125,7 @@ export default function ListPropertyPage() {
     <div className="min-h-screen bg-surface-50 dark:bg-surface-950 py-10 px-4">
       <div className="container mx-auto max-w-3xl">
         <ArchitecturalSectionHeader
+          as="h1"
           eyebrow="Property Management"
           title="List Your Property"
           description="Complete the 5 steps below to publish your property and request Nestara verification."
@@ -149,16 +150,20 @@ export default function ListPropertyPage() {
         </div>
 
         <ArchitecturalPanel elevation="2" className="overflow-hidden">
-          <CardHeader className="border-b border-surface-100 dark:border-surface-800 pb-5">
-            <CardTitle className="text-xl font-extrabold">{STEPS[currentStep]}</CardTitle>
-            <CardDescription>Please provide accurate details to ensure a smooth verification process.</CardDescription>
+          <CardHeader className="border-b border-surface-100 dark:border-surface-800 px-5 sm:px-6 py-5">
+            <CardTitle className="text-xl font-bold text-surface-900 dark:text-white">
+              {STEPS[currentStep]}
+            </CardTitle>
+            <CardDescription className="mt-1">
+              Please provide accurate details to ensure a smooth verification process.
+            </CardDescription>
           </CardHeader>
-        
+
         <form onSubmit={(e) => {
           e.preventDefault()
           handleSubmit(new FormData(e.currentTarget))
         }} noValidate>
-          <CardContent>
+          <CardContent className="p-5 sm:p-6">
             {errorMsg && (
               <div className="mb-4 rounded bg-red-50 p-3 text-sm text-red-600 dark:bg-red-950/50 dark:text-red-400">
                 {errorMsg}
@@ -253,13 +258,13 @@ export default function ListPropertyPage() {
                   onChange={(e) => setPriceInput(e.target.value)}
                 />
                 {priceInput && !isNaN(Number(priceInput)) && (
-                  <p className="text-sm font-bold text-amber-600 dark:text-amber-500 mt-1">
+                  <p className="text-sm font-bold text-brand-700 dark:text-brand-300 mt-1">
                     Formatted: {formatIndianCurrencyShort(priceInput)}
                   </p>
                 )}
               </div>
               <div className="flex items-center space-x-2 mt-4">
-                <input type="checkbox" id="negotiable" name="negotiable" className="rounded border-zinc-300 text-amber-600 focus:ring-amber-500" />
+                <input type="checkbox" id="negotiable" name="negotiable" className="rounded border-surface-300 text-brand-600 focus:ring-brand-500" />
                 <label htmlFor="negotiable" className="text-sm font-medium leading-none">
                   Price is negotiable
                 </label>
@@ -271,15 +276,15 @@ export default function ListPropertyPage() {
               <div className="space-y-2">
                 <Label>Property Images</Label>
                 <Input type="file" name="images" accept="image/*" multiple className="cursor-pointer" />
-                <p className="text-xs text-zinc-500">You can select multiple photos. High quality architectural photos recommended.</p>
+                <p className="text-xs text-surface-500">You can select multiple photos. Clear property and approach road photos recommended.</p>
               </div>
             </div>
 
             {/* Step 4: Documents */}
             <div className={currentStep === 3 ? "block space-y-4" : "hidden"}>
-              <div className="bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900 rounded-lg p-4 mb-4">
-                <h4 className="text-sm font-bold text-amber-800 dark:text-amber-500 mb-1">Nestara Verification</h4>
-                <p className="text-xs text-amber-700 dark:text-amber-600">Uploading documents allows us to verify your property and award the &ldquo;NESTARA VERIFIED&rdquo; badge, increasing buyer trust by 80%.</p>
+              <div className="bg-brand-50 dark:bg-brand-950/30 border border-brand-200 dark:border-brand-800 rounded-xl p-4 mb-4">
+                <h4 className="text-sm font-bold text-brand-800 dark:text-brand-300 mb-1">Nestara Verification</h4>
+                <p className="text-xs text-brand-700 dark:text-brand-400">Uploading documents allows our team to review your property and award the Verified status once checks pass.</p>
               </div>
               <div className="space-y-2">
                 <Label>Sale Deed / Title Document</Label>

@@ -13,6 +13,10 @@ import {
   ArchitecturalSectionHeader,
 } from '@/components/design-system/ArchitecturalSurface'
 import { SITE_CONFIG, buildWhatsAppUrl } from '@/config/site'
+import {
+  extractDisplayAreaSqft,
+  resolveEffectiveVerification,
+} from '@/lib/listingFormat'
 
 export interface DiscoveryPropertyItem {
   id: string
@@ -25,6 +29,7 @@ export interface DiscoveryPropertyItem {
   area_sqft: number | null
   is_verified: boolean
   verification_status?: string | null
+  verification_checks?: Record<string, unknown> | null
   type?: string | null
   purpose: 'BUY' | 'RENT'
   property_media?: { url: string; media_type: string }[] | null
@@ -67,7 +72,7 @@ export function DiscoveryListingView({
     let list = [...rawItems]
 
     if (verifiedOnly) {
-      list = list.filter((p) => p.is_verified || p.verification_status === 'VERIFIED')
+      list = list.filter((p) => resolveEffectiveVerification(p).isVerified)
     }
 
     if (typeFilter !== 'ALL') {
@@ -79,7 +84,11 @@ export function DiscoveryListingView({
     } else if (sortBy === 'price-desc') {
       list.sort((a, b) => (b.price || 0) - (a.price || 0))
     } else if (sortBy === 'area-desc') {
-      list.sort((a, b) => (b.area_sqft || 0) - (a.area_sqft || 0))
+      list.sort(
+        (a, b) =>
+          extractDisplayAreaSqft(b.area_sqft, b.title).sqft -
+          extractDisplayAreaSqft(a.area_sqft, a.title).sqft
+      )
     }
 
     return list
@@ -256,6 +265,7 @@ export function DiscoveryListingView({
                   }
                   isVerified={property.is_verified || property.verification_status === 'VERIFIED'}
                   verificationStatus={property.verification_status}
+                  verificationChecks={property.verification_checks}
                   propertyType={property.type ?? null}
                   purpose={property.purpose}
                 />

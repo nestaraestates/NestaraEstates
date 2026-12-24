@@ -25,7 +25,9 @@ import { SITE_CONFIG, buildWhatsAppUrl } from '@/config/site'
 export const revalidate = 60
 
 export const metadata: Metadata = {
-  title: 'Nestara Estates — Verified Plots, Land & Homes in Bengaluru',
+  title: {
+    absolute: 'Nestara Estates — Verified Plots, Land & Homes in Bengaluru',
+  },
   description:
     'Discover verified residential plots, land parcels, villas, and homes in Bengaluru across Whitefield, Sarjapur Road, Electronic City, Hebbal, Devanahalli, and Hoskote.',
   keywords: [
@@ -57,7 +59,7 @@ export default async function Home() {
   const { data: properties } = await supabase
     .from('properties')
     .select(`
-      id, title, price, location, city, bhk, bathrooms, area_sqft, is_verified, purpose, type, status, verification_status,
+      id, title, price, location, city, bhk, bathrooms, area_sqft, is_verified, purpose, type, status, verification_status, verification_checks,
       property_media ( url, media_type )
     `)
     .eq('status', 'AVAILABLE')
@@ -134,6 +136,7 @@ export default async function Home() {
               bathrooms: number | null
               area_sqft: number | null
               verification_status: string
+              verification_checks?: Record<string, unknown> | null
               purpose: 'BUY' | 'RENT'
               type?: string | null
               property_media?: { url: string; media_type: string }[] | null
@@ -154,6 +157,7 @@ export default async function Home() {
                   imageUrl={imageMedia?.url || '/showcase/build-4-final.webp'}
                   isVerified={property.verification_status === 'VERIFIED'}
                   verificationStatus={property.verification_status}
+                  verificationChecks={property.verification_checks}
                   propertyType={property.type ?? null}
                   purpose={property.purpose}
                 />

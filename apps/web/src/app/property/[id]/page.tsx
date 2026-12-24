@@ -37,6 +37,12 @@ import {
   ArchitecturalSectionHeader,
 } from '@/components/design-system/ArchitecturalSurface'
 import { SITE_CONFIG, buildWhatsAppUrl } from '@/config/site'
+import {
+  extractDisplayAreaSqft,
+  formatDisplayLocation,
+  formatDisplayTitle,
+  resolveEffectiveVerification,
+} from '@/lib/listingFormat'
 
 interface PropertyMediaRow {
   url: string
@@ -60,7 +66,7 @@ export async function generateMetadata({
 
   if (!property) {
     return {
-      title: 'Property Not Found | Nestara Estates',
+      title: 'Property Not Found',
     }
   }
 
@@ -69,16 +75,10 @@ export async function generateMetadata({
       (m) => m.media_type === 'IMAGE'
     ) || []
   const imageUrl = publicImages[0]?.url || '/showcase/build-4-final.webp'
-  const displayLocation = property.location.includes('|')
-    ? property.location.split('|')[1].trim()
-    : property.location.trim()
-  const cleanCity = property.city.trim()
-  const finalLocation =
-    displayLocation.toLowerCase() === cleanCity.toLowerCase()
-      ? displayLocation
-      : `${displayLocation}, ${cleanCity}`
+  const finalLocation = formatDisplayLocation(property.location, property.city)
+  const cleanTitle = formatDisplayTitle(property.title)
 
-  const title = `${property.title} in ${finalLocation} | Nestara Estates`
+  const title = `${cleanTitle} in ${finalLocation}`
   const description =
     property.description?.substring(0, 160) ||
     `Property in ${finalLocation}. Check specifications, verification status, and direct contact on Nestara Estates.`
@@ -138,7 +138,7 @@ export default async function PropertyDetailPage({
   const relatedPromise = supabase
     .from('properties')
     .select(
-      'id, title, price, location, city, bhk, bathrooms, area_sqft, is_verified, verification_status, type, purpose, property_media(url, media_type)'
+      'id, title, price, location, city, bhk, bathrooms, area_sqft, is_verified, verification_status, verification_checks, type, purpose, property_media(url, media_type)'
     )
     .eq('status', 'AVAILABLE')
     .eq('verification_status', 'VERIFIED')
@@ -185,20 +185,15 @@ export default async function PropertyDetailPage({
   const videos = mediaRows.filter((m) => m.media_type === 'VIDEO')
 
   const defaultImage = publicImages[0]?.url || '/showcase/build-4-final.webp'
-
-  const displayLocation = property.location.includes('|')
-    ? property.location.split('|')[1].trim()
-    : property.location.trim()
-
-  const cleanCity = property.city.trim()
-  const finalLocationText =
-    displayLocation.toLowerCase() === cleanCity.toLowerCase()
-      ? displayLocation
-      : `${displayLocation}, ${cleanCity}`
+  const cleanTitle = formatDisplayTitle(property.title)
+  const finalLocationText = formatDisplayLocation(property.location, property.city)
 
   const amenitiesList: string[] = Array.isArray(property.amenities) ? property.amenities : []
-  const isVerifiedFlag =
-    Boolean(property.is_verified) || property.verification_status === 'VERIFIED'
+  const { isVerified: isVerifiedFlag } = resolveEffectiveVerification({
+    is_verified: property.is_verified,
+    verification_status: property.verification_status,
+    verification_checks: property.verification_checks as Record<string, unknown> | null,
+  })
 
   const normalizedType = String(property.type || '').toUpperCase()
   const isLandOrPlot =
@@ -207,27 +202,31 @@ export default async function PropertyDetailPage({
       (!property.bathrooms || property.bathrooms === 0) &&
       normalizedType !== 'APARTMENT')
 
-  const areaSqft = Number(property.area_sqft) || 0
+  const areaInfo = extractDisplayAreaSqft(property.area_sqft, cleanTitle)
+  const areaSqft = areaInfo.sqft
   const pricePerSqft =
     property.price > 0 && areaSqft > 0
-      ? `₹${Math.round(property.price / areaSqft).toLocaleString('en-IN')} / sq.ft`
+      ? isLandOrPlot && areaSqft >= 43560
+        ? `${formatIndianCurrencyShort(Math.round(property.price / (areaSqft / 43560)))} / Acre`
+        : `₹${Math.round(property.price / areaSqft).toLocaleString('en-IN')} / sq.ft`
       : null
 
   const acresText =
-    areaSqft >= 43560
+    areaInfo.customLabel ||
+    (areaSqft >= 43560
       ? `${(areaSqft / 43560).toLocaleString('en-IN', { maximumFractionDigits: 2 })} Acres`
       : areaSqft >= 1089
         ? `${(areaSqft / 1089).toFixed(1)} Guntas`
-        : null
+        : null)
 
   // Smart spec cards — avoid showing 0 BHK / 0 Bath / 0 sqft awkwardly
   const specCards = isLandOrPlot
     ? [
         { label: 'Category', value: normalizedType === 'PLOT' ? 'Plot / Land' : String(property.type || 'Plot'), icon: Compass },
         {
-          label: 'Total Area',
-          value: areaSqft > 0 ? `${areaSqft.toLocaleString('en-IN')} sq.ft` : 'On Request',
-          sub: acresText || undefined,
+          label: areaInfo.isEstimatedFromTitle ? 'Area (from title)' : 'Total Area',
+          value: areaInfo.customLabel || (areaSqft > 0 ? `${areaSqft.toLocaleString('en-IN')} sq.ft` : 'On Request'),
+          sub: areaSqft > 0 ? `${areaSqft.toLocaleString('en-IN')} sq.ft` : undefined,
           icon: Square,
         },
         { label: 'Rate', value: pricePerSqft || 'On Request', icon: Building2 },
@@ -254,10 +253,10 @@ export default async function PropertyDetailPage({
       ]
 
   const whatsappPropertyUrl = buildWhatsAppUrl(
-    `Hello Nestara Estates, I am interested in "${property.title}" (${finalLocationText}) priced at ${formattedPrice}. Please share documents and visit slots.`
+    `Hello Nestara Estates, I am interested in "${cleanTitle}" (${finalLocationText}) priced at ${formattedPrice}. Please share documents and visit slots.`
   )
   const visitPropertyUrl = buildWhatsAppUrl(
-    `Hello Nestara Estates, I would like to book a site visit for "${property.title}" in ${finalLocationText}.`
+    `Hello Nestara Estates, I would like to book a site visit for "${cleanTitle}" in ${finalLocationText}.`
   )
 
   return (
@@ -300,7 +299,7 @@ export default async function PropertyDetailPage({
                 </div>
 
                 <h1 className="font-serif-display text-2xl sm:text-4xl font-semibold tracking-tight text-surface-900 dark:text-white leading-[1.12]">
-                  {property.title}
+                  {cleanTitle}
                 </h1>
 
                 <div className="flex items-center text-sm sm:text-base font-medium text-surface-600 dark:text-surface-400">
@@ -677,6 +676,7 @@ export default async function PropertyDetailPage({
                 area_sqft: number | null
                 is_verified: boolean
                 verification_status?: string | null
+                verification_checks?: Record<string, unknown> | null
                 type?: string | null
                 purpose: 'BUY' | 'RENT'
                 property_media?: PropertyMediaRow[] | null
@@ -697,6 +697,7 @@ export default async function PropertyDetailPage({
                   }
                   isVerified={rel.is_verified || rel.verification_status === 'VERIFIED'}
                   verificationStatus={rel.verification_status}
+                  verificationChecks={rel.verification_checks}
                   propertyType={rel.type ?? null}
                   purpose={rel.purpose}
                 />
